@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
 	<classpathentry kind="src" path="src/main/java"/>
-	<classpathentry including="org/iuscl/plugin/forms/*" kind="src" path="pluginsrc"/>
-	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
-	<classpathentry kind="lib" path="iuscl-packages/usr/jdom-1.1.2.jar"/>
-	<classpathentry kind="lib" path="iuscl-packages/usr/log4j-1.2.16.jar"/>
-	<classpathentry kind="lib" path="iuscl-packages/usr/swt-3.7.1-win32-win32-x86.jar"/>
-	<classpathentry kind="lib" path="iuscl-packages/usr/iuscl-usr-1.0.3.jar"/>
+	<classpathentry including="org/iuscl/plugin/forms/" kind="src" path="java"/>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER">
+		<attributes>
+			<attribute name="module" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/Endava/EndevLocal/IusCL/IusCL/IusCL/iuscl-plugin/iuscl-runtime-packages/iuscl-package-usr/iuscl-package-usr-2.0.0.jar"/>
+	<classpathentry kind="lib" path="C:/Endava/EndevLocal/IusCL/IusCL/IusCL/iuscl-plugin/iuscl-runtime-packages/iuscl-package-usr/jdom-1.1.2.jar"/>
+	<classpathentry kind="lib" path="C:/Endava/EndevLocal/IusCL/IusCL/IusCL/iuscl-plugin/iuscl-runtime-packages/iuscl-package-usr/org.eclipse.swt.win32.win32.x86_64-3.135.0.jar"/>
+	<classpathentry kind="lib" path="C:/Endava/EndevLocal/IusCL/IusCL/IusCL/iuscl-plugin/iuscl-runtime-packages/iuscl-package-usr/org.eclipse.swt-3.135.0.jar"/>
+	<classpathentry kind="lib" path="C:/Endava/EndevLocal/IusCL/IusCL/IusCL/iuscl-plugin/iuscl-runtime-packages/iuscl-package-usr/slf4j-api-2.0.19.jar"/>
+	<classpathentry kind="lib" path="/SampleProject/lib/lombok-1.18.46.jar"/>
 	<classpathentry kind="output" path="classes"/>
 </classpath>

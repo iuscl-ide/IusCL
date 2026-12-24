@@ -7,11 +7,12 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.pdf;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.graphics.IusCLColor;
 import org.iuscl.graphics.IusCLFont;
 import org.iuscl.sysutils.IusCLErrorUtils;
@@ -85,7 +86,7 @@ public class IusCLPdfDefaultHeaderAndFooter extends IusCLPdfHeaderAndFooter {
 
 			String headerText = pdfDocument.getHeaderText();
 			if (headerText == null) {
-				headerText = IusCLApplication.getTitle();
+				headerText = APP.getTitle();
 			}
 
 			ColumnText.showTextAligned(writer.getDirectContent(), Element.ALIGN_LEFT, new Phrase(headerText, iTextFont),
@@ -109,7 +110,7 @@ public class IusCLPdfDefaultHeaderAndFooter extends IusCLPdfHeaderAndFooter {
 			iTextFooterTable.writeSelectedRows(0, -1, iTextContentOnlyRectangle.getLeft(),
 					iTextContentOnlyRectangle.getBottom() - fontSize * 0.5f, writer.getDirectContent());
 		} catch (DocumentException documentException) {
-			String exceptionMessage = MessageFormat.format("\"iText error on end page for document: \"{0}\"", pdfDocument.getDisplayName());
+			String exceptionMessage = MessageFormat.format("iText error on end page for document: \"{0}\"", pdfDocument.getDisplayName());
 			log.error(exceptionMessage, documentException);
 			IusCLErrorUtils.showErrorDialog(exceptionMessage, documentException);
 		}

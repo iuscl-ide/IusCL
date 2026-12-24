@@ -1,0 +1,37 @@
+/*
+IusCL application - iuscl.org
+*/
+
+package _packageName_;
+
+import static org.iuscl.forms.IusCLApplication.APP;
+
+/** IusCL application */
+public class _ApplicationName_ {
+
+	public final String APPLICATION_TITLE = "IusCL Application Title";
+	public final String APPLICATION_MAIN_ICON = "icons/MAINICON.ico";
+
+	private void putAutoCreateForms() {
+		final Map<String, IusCLForm> autoCreateForms = APP.getAutoCreateForms();
+	}
+
+	/** Application start */
+	private void run() {
+		/* Initialize the application */
+		APP.setTitle(APPLICATION_TITLE);
+		APP.setMainIcon(_ApplicationName_.class, APPLICATION_MAIN_ICON);
+
+		/* Auto-create forms */
+		putAutoCreateForms();
+
+		/* Application loop */
+		APP.run();
+	}
+
+	public static void main(String[] args) {
+		/* Run the application */
+		_ApplicationName_ _applicationName_ = new _ApplicationName_();
+		_applicationName_.run();
+	}
+}

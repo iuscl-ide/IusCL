@@ -1,0 +1,16 @@
+/*
+IusCL form source - iuscl.org
+*/
+
+package _formPackage_;
+
+import _parentFormCanonicalClassName_;
+
+/**
+ * IusCL form
+ */
+public class _formShortClassName_ extends _parentFormShortClassName_ {
+
+	/* IusCL Components */
+
+}

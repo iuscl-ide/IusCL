@@ -6,7 +6,7 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 **************************************************************************************************** */
 package org.iuscl.plugin.forms.iuscl;
 
-import org.iuscl.forms.IusCLApplication;
+import static org.iuscl.forms.IusCLApplication.APP;
 
 /* **************************************************************************************************** */
 public class IusCLPluginForms {
@@ -15,16 +15,16 @@ public class IusCLPluginForms {
 	public static void main(String[] args) {
 
 		/* Initialize the application */
-		IusCLApplication.initialize();
+		APP.initialize();
 
 		/* Auto-create forms */
-		IusCLPluginTestForm pluginTestForm = new IusCLPluginTestForm();
+		APP pluginTestForm = new IusCLPluginTestForm();
 		//IusCLPluginActionsBaseForm pluginActionsBaseForm = new IusCLPluginActionsBaseForm();
 
 		/* The main form */
-		IusCLApplication.setMainForm(pluginTestForm);
+		APP.setMainForm(pluginTestForm);
 
 		/* Application loop */
-		IusCLApplication.run();
+		APP.run();
 	}
 }

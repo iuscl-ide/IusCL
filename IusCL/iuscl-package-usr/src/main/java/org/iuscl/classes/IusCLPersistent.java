@@ -7,6 +7,8 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.classes;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.text.MessageFormat;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -14,7 +16,6 @@ import java.util.Map;
 import java.util.Vector;
 
 import org.iuscl.events.IusCLEvent;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.forms.IusCLForm;
 import org.iuscl.graphics.IusCLColor;
 import org.iuscl.graphics.IusCLColor.IusCLStandardColors;
@@ -180,7 +181,7 @@ public class IusCLPersistent extends IusCLObject {
 		IusCLStrings strings = new IusCLStrings();
 
 		if (IusCLStrUtils.isNotNullNotEmpty(propertyValue)) {
-			IusCLApplication.loadFromFormResource(strings, getPersistentForm().getClass(), propertyValue);
+			APP.loadFromFormResource(strings, getPersistentForm().getClass(), propertyValue);
 
 			/* Reset the inherited */
 			if (!IusCLStrUtils.equalValues(inheritedValue, propertyValue)) {
@@ -192,7 +193,7 @@ public class IusCLPersistent extends IusCLObject {
 			if (!IusCLStrUtils.equalValues(inheritedValue, oldPropertyValue)) {
 				strings.setText("");
 				/* Delete the resource file */
-				String formsResFolder = IusCLApplication.getFormsResFolder(getPersistentForm().getClass());
+				String formsResFolder = APP.getFormsResFolder(getPersistentForm().getClass());
 				if (formsResFolder != null && IusCLStrUtils.isNotNullNotEmpty(oldPropertyValue)) {
 					String resFileName = formsResFolder + oldPropertyValue.replace("/", IusCLFileUtils.getPathDelimiter());
 					IusCLFileUtils.deleteFile(resFileName);
@@ -216,7 +217,7 @@ public class IusCLPersistent extends IusCLObject {
 		IusCLPicture picture = new IusCLPicture();
 
 		if (IusCLStrUtils.isNotNullNotEmpty(propertyValue)) {
-			IusCLApplication.loadFromFormResource(picture, getPersistentForm().getClass(), propertyValue);
+			APP.loadFromFormResource(picture, getPersistentForm().getClass(), propertyValue);
 
 			/* Reset the inherited */
 			if (!IusCLStrUtils.equalValues(inheritedValue, propertyValue)) {
@@ -228,7 +229,7 @@ public class IusCLPersistent extends IusCLObject {
 			if (!IusCLStrUtils.equalValues(inheritedValue, oldPropertyValue)) {
 				picture.setGraphic(null);
 				/* Delete the resource file */
-				String formsResFolder = IusCLApplication.getFormsResFolder(getPersistentForm().getClass());
+				String formsResFolder = APP.getFormsResFolder(getPersistentForm().getClass());
 				if (formsResFolder != null && IusCLStrUtils.isNotNullNotEmpty(oldPropertyValue)) {
 					String resFileName = formsResFolder + oldPropertyValue.replace("/", IusCLFileUtils.getPathDelimiter());
 					IusCLFileUtils.deleteFile(resFileName);
@@ -260,7 +261,7 @@ public class IusCLPersistent extends IusCLObject {
 				 * Put a transient component to act as a temporary reference until the real
 				 * component arrives
 				 */
-				IusCLApplication.putRefComponent(propertyValue, this, propertyName);
+				APP.putRefComponent(propertyValue, this, propertyName);
 
 				if (refComponentClass.isAssignableFrom(IusCLMainMenu.class)) {
 					/* Transient menu bar */

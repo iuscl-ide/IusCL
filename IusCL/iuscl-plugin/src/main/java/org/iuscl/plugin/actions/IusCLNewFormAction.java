@@ -15,8 +15,8 @@ import org.eclipse.jface.wizard.WizardDialog;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.IWorkbenchWindowActionDelegate;
 import org.eclipse.ui.PlatformUI;
-import org.iuscl.plugin.ide.IusCLDesignIDE;
-import org.iuscl.plugin.ide.wizards.IusCLNewFormWizard;
+import org.iuscl.plugin.design.IusCLDesignIDE;
+import org.iuscl.plugin.design.wizards.IusCLNewFormWizard;
 
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;

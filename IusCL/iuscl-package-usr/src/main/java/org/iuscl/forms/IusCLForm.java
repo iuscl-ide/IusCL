@@ -7,6 +7,8 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.forms;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Vector;
@@ -45,6 +47,8 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@Getter
+@Setter
 public class IusCLForm extends IusCLContainerControl {
 
 	public enum IusCLCloseAction {
@@ -75,45 +79,37 @@ public class IusCLForm extends IusCLContainerControl {
 	// poDefaultSizeOnly,
 	// poScreenCenter, poDesktopCenter, poMainFormCenter, poOwnerFormCenter };
 
-	private static final String IUSCLFM = ".iusclfm";
+	private static final String DOT_IUSCLFM = ".iusclfm";
 
-	@Getter
-	@Setter
 	Shell swtShell = null;
-
-	@Getter
-	@Setter
 	IusCLModalResult modalResult = IusCLModalResult.mrNone;
-
-	@Getter
-	@Setter
 	boolean isFormStateModal = false;
 
+	@Getter(AccessLevel.NONE)
+	@Setter(AccessLevel.NONE)
 	Integer menuBarHeight = 0;
 
-	@Getter
+	@Setter(AccessLevel.NONE)
 	boolean isInDesignMode = false;
 
-	@Getter
+	@Setter(AccessLevel.NONE)
 	IusCLFormStyle formStyle = IusCLFormStyle.fsNormal;
-	@Getter
+	@Setter(AccessLevel.NONE)
 	IusCLWindowState windowState = IusCLWindowState.wsNormal;
-	@Getter
+	@Setter(AccessLevel.NONE)
 	IusCLFormBorderStyle borderStyle = IusCLFormBorderStyle.bsSizeable;
-	@Getter
+	@Setter(AccessLevel.NONE)
 	IusCLFormPosition position = IusCLFormPosition.poDesigned;
+	@Getter(AccessLevel.NONE)
+	@Setter(AccessLevel.NONE)
 	IusCLBorderIcons borderIcons = new IusCLBorderIcons();
-	@Getter
+	@Setter(AccessLevel.NONE)
 	IusCLMainMenu menu = null;
-	@Getter
+	@Setter(AccessLevel.NONE)
 	IusCLPicture icon = null;
-	@Getter
+	@Setter(AccessLevel.NONE)
 	IusCLWinControl activeControl = null;
-	@Getter
-	@Setter
 	Integer gridX = 8;
-	@Getter
-	@Setter
 	Integer gridY = 8;
 
 	// DefaultMonitor
@@ -121,32 +117,16 @@ public class IusCLForm extends IusCLContainerControl {
 	// Visible
 	// Canvas
 
-	@Getter
-	@Setter
 	IusCLNotifyEvent onHide = null;
-	@Getter
-	@Setter
 	IusCLNotifyEvent onShow = null;
 
-	@Getter
-	@Setter
 	IusCLNotifyEvent onActivate = null;
-	@Getter
-	@Setter
 	IusCLNotifyEvent onDeactivate = null;
 
-	@Getter
-	@Setter
 	IusCLNotifyEvent onCreate = null;
-	@Getter
-	@Setter
 	IusCLNotifyEvent onDestroy = null;
 
-	@Getter
-	@Setter
 	IusCLCloseQueryEvent onCloseQuery = null;
-	@Getter
-	@Setter
 	IusCLCloseEvent onClose = null;
 
 	public IusCLForm() {
@@ -194,9 +174,9 @@ public class IusCLForm extends IusCLContainerControl {
 		defineProperty("OnClose", IusCLPropertyType.ptEvent, null, IusCLCloseEvent.class);
 
 		/* Design */
-		if (IusCLApplication.getPutNextCreatedFormInDesignMode()) {
+		if (APP.getPutNextCreatedFormInDesignMode()) {
 			this.isInDesignMode = true;
-			IusCLApplication.setPutNextCreatedFormInDesignMode(false);
+			APP.setPutNextCreatedFormInDesignMode(false);
 		}
 
 		/* Constructor */
@@ -212,7 +192,7 @@ public class IusCLForm extends IusCLContainerControl {
 		// setMenu(getMenu());
 
 		/* Declare it in IusCLApplication */
-		IusCLApplication.addForm(IusCLForm.this);
+//		APP.addForm(IusCLForm.this);
 
 		/* OnCreate event */
 		if (IusCLEvent.isDefinedEvent(onCreate)) {
@@ -222,51 +202,48 @@ public class IusCLForm extends IusCLContainerControl {
 
 	protected void readFormRes() {
 		/* Keep the resource/file path for each form canonical name */
-		final Map<String, String> forms = new LinkedHashMap<>();
+		final Map<String, String> ancestorForms = new LinkedHashMap<>();
 
 		Class<?> ancestorFormClass = this.getClass();
 
 		String thisFormCanonicalName = ancestorFormClass.getCanonicalName();
 
 		String pd = IusCLFileUtils.getPathDelimiter();
-		String fmFolder = IusCLApplication.getFMFile(thisFormCanonicalName);
 
 		/* Where source folder starts */
+		String fmFolder = APP.getFMFile(thisFormCanonicalName);
 		if (fmFolder != null) {
-			fmFolder = fmFolder.replace(thisFormCanonicalName.replace(".", pd) + IUSCLFM, "");
+			fmFolder = fmFolder.replace(thisFormCanonicalName.replace(".", pd) + DOT_IUSCLFM, "");
 		}
 
 		while (ancestorFormClass != IusCLContainerControl.class) {
 			String ancestorCanonicalName = ancestorFormClass.getCanonicalName();
 
-			String fmFile = IusCLApplication.getFMFile(ancestorCanonicalName);
+			String fmFile = APP.getFMFile(ancestorCanonicalName);
 
 			if (fmFile == null) {
 				if (fmFolder != null) {
 					/* "iusclfm" file on disc, found by base source folder */
-					fmFile = fmFolder + ancestorCanonicalName.replace(".", pd) + IUSCLFM;
+					fmFile = fmFolder + ancestorCanonicalName.replace(".", pd) + DOT_IUSCLFM;
 				} else {
 					/* Resource on jar */
-					fmFile = "/" + ancestorCanonicalName.replace(".", "/") + IUSCLFM;
+					fmFile = "/" + ancestorCanonicalName.replace(".", "/") + DOT_IUSCLFM;
 				}
 			}
 
-			forms.put(ancestorCanonicalName, fmFile);
+			ancestorForms.put(ancestorCanonicalName, fmFile);
 
 			ancestorFormClass = ancestorFormClass.getSuperclass();
 		}
 
-		Vector<String> formCanonicalNames = new Vector<>(forms.keySet());
-
+		Vector<String> ancestorFormCanonicalNames = new Vector<>(ancestorForms.keySet());
 		/* Load inherited ones */
-		for (int index = formCanonicalNames.size() - 1; index >= 1; index--) {
-			String formCanonicalName = formCanonicalNames.elementAt(index);
-
-			IusCLFiler.readComponentRes(this, forms.get(formCanonicalName), true);
+		for (int index = ancestorFormCanonicalNames.size() - 1; index >= 1; index--) {
+			String ancestorFormCanonicalName = ancestorFormCanonicalNames.elementAt(index);
+			IusCLFiler.readComponentRes(this, ancestorForms.get(ancestorFormCanonicalName), true);
 		}
-
 		/* Load this one */
-		IusCLFiler.readComponentRes(this, forms.get(thisFormCanonicalName), false);
+		IusCLFiler.readComponentRes(this, ancestorForms.get(thisFormCanonicalName), false);
 	}
 
 	@Override
@@ -325,10 +302,10 @@ public class IusCLForm extends IusCLContainerControl {
 		/* Constructor */
 		if ((formStyle == IusCLFormStyle.fsModalDialog) || (formStyle == IusCLFormStyle.fsStayOnTopDialog)) {
 			/* To not appear in taskbar */
-			swtShell = new Shell(IusCLApplication.getSwtApplicationShell(), swtCreateParams);
+			swtShell = new Shell(APP.getSwtApplicationShell(), swtCreateParams);
 		} else {
 			/* Appear in taskbar */
-			swtShell = new Shell(IusCLApplication.getSwtDisplay(), swtCreateParams);
+			swtShell = new Shell(APP.getSwtDisplay(), swtCreateParams);
 		}
 
 		swtShell.setBackgroundMode(SWT.INHERIT_DEFAULT);
@@ -459,13 +436,13 @@ public class IusCLForm extends IusCLContainerControl {
 		}));
 
 		swtShell.addShellListener(ShellListener.shellActivatedAdapter(_ -> {
-			IusCLApplication.setActiveForm(IusCLForm.this);
+			APP.setActiveForm(IusCLForm.this);
 			activate();
 		}));
 
 		swtShell.addShellListener(ShellListener.shellDeactivatedAdapter(_ -> {
-			if (IusCLApplication.getActiveForm() != null && IusCLApplication.getActiveForm().equals(IusCLForm.this)) {
-				IusCLApplication.setActiveForm(null);
+			if (APP.getActiveForm() != null && APP.getActiveForm().equals(IusCLForm.this)) {
+				APP.setActiveForm(null);
 			}
 			deactivate();
 		}));
@@ -522,9 +499,9 @@ public class IusCLForm extends IusCLContainerControl {
 			return;
 		}
 
-		if (IusCLApplication.getMainForm() == IusCLForm.this) {
+		if (APP.getMainForm() == IusCLForm.this) {
 			IusCLForm.this.release();
-			IusCLApplication.setIsTerminated();
+			APP.setIsTerminated();
 			return;
 		}
 
@@ -574,10 +551,10 @@ public class IusCLForm extends IusCLContainerControl {
 			onDestroy.invoke(IusCLForm.this);
 		}
 		/* Remove it from IusCLApplication */
-		if (IusCLApplication.getActiveForm() != null && IusCLApplication.getActiveForm().equals(IusCLForm.this)) {
-			IusCLApplication.setActiveForm(null);
+		if (APP.getActiveForm() != null && APP.getActiveForm().equals(IusCLForm.this)) {
+			APP.setActiveForm(null);
 		}
-		IusCLApplication.removeForm(IusCLForm.this);
+//		APP.removeForm(IusCLForm.this);
 		this.free();
 	}
 
@@ -621,10 +598,10 @@ public class IusCLForm extends IusCLContainerControl {
 	}
 
 	public IusCLModalResult showModal() {
-		/* IusCLApplication.modalStarted(); */
+		/* APP.modalStarted(); */
 
 		boolean verifyIsRunning = true;
-		if (!IusCLApplication.getIsRunning()) {
+		if (!APP.getIsRunning()) {
 			/* Opened from an non-loop application */
 			verifyIsRunning = false;
 		}
@@ -640,9 +617,9 @@ public class IusCLForm extends IusCLContainerControl {
 		modalResult = IusCLModalResult.mrNone;
 
 		while (modalResult == IusCLModalResult.mrNone) {
-			IusCLApplication.handleMessage();
+			APP.handleMessage();
 
-			if ((verifyIsRunning) && (!IusCLApplication.getIsRunning())) {
+			if ((verifyIsRunning) && (!APP.getIsRunning())) {
 				modalResult = IusCLModalResult.mrCancel;
 			} else {
 //				if (modalResult != IusCLModalResult.mrNone) {
@@ -655,7 +632,7 @@ public class IusCLForm extends IusCLContainerControl {
 
 		this.isFormStateModal = false;
 
-		/* IusCLApplication.modalFinished(); */
+		/* APP.modalFinished(); */
 
 		return modalResult;
 	}
@@ -743,7 +720,7 @@ public class IusCLForm extends IusCLContainerControl {
 
 		switch (position) {
 		case poScreenCenter:
-			Monitor swtPrimaryMonitor = IusCLApplication.getSwtDisplay().getPrimaryMonitor();
+			Monitor swtPrimaryMonitor = APP.getSwtDisplay().getPrimaryMonitor();
 			Rectangle swtMonitorRectangle = swtPrimaryMonitor.getClientArea();
 
 			this.setLeft(swtMonitorRectangle.x + (swtMonitorRectangle.width - this.getWidth()) / 2);
@@ -755,7 +732,7 @@ public class IusCLForm extends IusCLContainerControl {
 			break;
 		case poDesktopCenter:
 
-			Monitor[] swtMonitors = IusCLApplication.getSwtDisplay().getMonitors();
+			Monitor[] swtMonitors = APP.getSwtDisplay().getMonitors();
 
 			int desktopWidth = 0;
 			int desktopHeight = 0;
@@ -773,7 +750,7 @@ public class IusCLForm extends IusCLContainerControl {
 			break;
 		case poMainFormCenter:
 
-			IusCLForm mainForm = IusCLApplication.getMainForm();
+			IusCLForm mainForm = APP.getMainForm();
 
 			if (mainForm != null) {
 				if (mainForm.equals(this)) {
@@ -836,26 +813,28 @@ public class IusCLForm extends IusCLContainerControl {
 	public void createIcon(Shell swtShell, IusCLPicture paramIcon) {
 		if (IusCLGraphUtils.isEmptyPicture(paramIcon)) {
 			/* Try to load from application resource */
+			String designIconsResFolder = APP.getDesignIconsResFolder(this.getClass());
+			
+			
+			
 			paramIcon = new IusCLPicture();
 			/*
-			 * Load from application, need to know the jar by the form class because
+			 * Load from application, need to know the jar of the form class because
 			 * IusCLApplication is in the framework jar
 			 */
-			IusCLApplication.loadFromApplicationResource(paramIcon, this.getClass(), "MAINICON.ico");
+			//paramIcon.loadFromResource(this.getClass(), "icons/MAINICON.ico");
+			APP.loadFromApplicationResource(paramIcon, this.getClass(), "MAINICON.ico");
 			if (paramIcon.getIsEmpty()) {
 				/* Load from framework */
-				paramIcon = IusCLApplication.getIcon();
+				paramIcon = APP.getMainIcon();
 			}
 		}
-
 		/* Assign icon to shell */
 		if (paramIcon.getGraphic() instanceof IusCLMultiGraphic multiGraphic) {
 			Image[] swtImages = new Image[multiGraphic.size()];
-
 			for (int index = 0; index < multiGraphic.size(); index++) {
 				swtImages[index] = multiGraphic.get(index).getSwtImage();
 			}
-
 			swtShell.setImages(swtImages);
 		} else {
 			swtShell.setImage(paramIcon.getGraphic().getSwtImage());

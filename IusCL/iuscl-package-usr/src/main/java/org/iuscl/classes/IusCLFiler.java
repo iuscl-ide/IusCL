@@ -7,6 +7,8 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.classes;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,16 +25,18 @@ import org.iuscl.controls.IusCLContainerControl;
 import org.iuscl.controls.IusCLControl;
 import org.iuscl.controls.IusCLParentControl;
 import org.iuscl.controls.IusCLWinControl;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.forms.IusCLForm;
 import org.iuscl.obj.IusCLObjUtils;
 import org.iuscl.obj.IusCLParam;
 import org.iuscl.system.IusCLObject;
 import org.iuscl.sysutils.IusCLErrorUtils;
 import org.jdom.Attribute;
+import org.jdom.Comment;
+import org.jdom.Content;
 import org.jdom.Document;
 import org.jdom.Element;
 import org.jdom.JDOMException;
+import org.jdom.filter.ContentFilter;
 import org.jdom.input.SAXBuilder;
 import org.jdom.output.Format;
 import org.jdom.output.XMLOutputter;
@@ -49,6 +53,11 @@ public class IusCLFiler extends IusCLObject {
 	private final String NAME = "name";
 	private final String ITEM = "item";
 
+	private final ContentFilter commentContentFilter = new ContentFilter();
+	static {
+		commentContentFilter.setCommentVisible(true);
+	}
+
 	/* Read component */
 
 	public void readComponentRes(IusCLComponent ownerComponent, String resourceName, boolean isInherited) {
@@ -58,18 +67,14 @@ public class IusCLFiler extends IusCLObject {
 		InputStream inputStream = ownerComponent.getClass().getResourceAsStream(resourceName);
 		try {
 			if (inputStream != null) {
-				/* Resource, runtime */
+				/* Resource, runtime or inherited in jar */
 				jdomDocument = jdomBuilder.build(inputStream);
 			} else {
 				/* File, design time */
 				jdomDocument = jdomBuilder.build(new File(resourceName));
 			}
-		} catch (IOException ioException) {
-			/* IusCLLog.getLog().debug("No .iusclfm found, use default params"); */
-
-//			String exceptionMessage = MessageFormat.format("IO exception loading resource: \"{0}\"", resourceName);
-//			log.error(exceptionMessage, ioException);
-//			IusCLErrorUtils.showErrorDialog(exceptionMessage, ioException);
+		} catch (IOException _) {
+			/* log.debug("No .iusclfm found, use default parameters"); */ //NOSONAR
 			return;
 		} catch (JDOMException jdomException) {
 			String exceptionMessage = MessageFormat.format("jdom XML exception loading resource: \"{0}\"", resourceName);
@@ -77,7 +82,12 @@ public class IusCLFiler extends IusCLObject {
 			IusCLErrorUtils.showErrorDialog(exceptionMessage, jdomException);
 			return;
 		}
-
+		
+//		ContentFilter commentContentFilter = new ContentFilter(); //NOSONAR
+//		commentContentFilter.setCommentVisible(true); //NOSONAR
+//		Content documentCommentContent = (Content) jdomDocument.getContent(commentContentFilter).get(0); //NOSONAR
+//		log.info(documentCommentContent.toString()); //NOSONAR
+		
 		Element jdomElementRoot = jdomDocument.getRootElement();
 		readRecursiveElement(jdomElementRoot, ownerComponent, ownerComponent, isInherited);
 	}
@@ -92,7 +102,7 @@ public class IusCLFiler extends IusCLObject {
 			} else {
 				try {
 					ownerComponent.getClass().getDeclaredField(component.getName());
-				} catch (NoSuchFieldException noSuchFieldException) {
+				} catch (NoSuchFieldException _) {
 					isInheritedField = true;
 				}
 			}
@@ -118,7 +128,7 @@ public class IusCLFiler extends IusCLObject {
 					IusCLCollectionItem collectionItem = null;
 					try {
 						collectionItem = collection.get(indexItem);
-					} catch (IndexOutOfBoundsException indexOutOfBoundsException) {
+					} catch (IndexOutOfBoundsException _) {
 						collectionItem = collection.add();
 					}
 
@@ -157,7 +167,7 @@ public class IusCLFiler extends IusCLObject {
 		}
 
 		/* Component references */
-		IusCLApplication.findRefComponent(component);
+		APP.findRefComponent(component);
 
 		/* Read recursive element */
 		List<?> jdomChildObjects = jdomElementParent.getChildren(OBJECT);
@@ -191,16 +201,31 @@ public class IusCLFiler extends IusCLObject {
 		}
 	}
 
+	public String readDocumentComment(String fileNamePath) {
+		SAXBuilder jdomBuilder = new SAXBuilder();
+		Document jdomDocument = null;
+		try {
+			jdomDocument = jdomBuilder.build(new File (fileNamePath));
+		} catch (Exception _) {
+			return null;
+		}
+		Content documentCommentContent = (Content) jdomDocument.getContent(commentContentFilter).get(0);
+		return documentCommentContent.getValue();
+	}
+
 	/* Write component */
 
-	public String writeComponentRes(IusCLComponent componentInstance) {
+	public String writeComponentRes(IusCLComponent componentInstance, String documentComment) {
 		final Map<String, Element> jdomElementsByName = new HashMap<>();
 		Element jdomRootElement = new Element(OBJECT);
 		writeRecursiveElement(jdomRootElement, componentInstance, jdomElementsByName);
 
 		Document jdomDocument = new Document(jdomRootElement);
+		if (documentComment != null) {
+			jdomDocument.addContent(0, new Comment(documentComment));
+		}
 		Format jdomSerializeFormat = Format.getRawFormat();
-		jdomSerializeFormat.setIndent("  ");
+		jdomSerializeFormat.setIndent("\t");
 		jdomSerializeFormat.setLineSeparator("\n");
 		XMLOutputter jdomSerializer = new XMLOutputter(jdomSerializeFormat);
 		return jdomSerializer.outputString(jdomDocument);

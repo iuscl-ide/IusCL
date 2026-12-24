@@ -1,34 +1,46 @@
-/* ****************************************************************************************************
-IusCL - http://iuscl.org
+/*
+IusCL application - iuscl.org
+*/
 
-This software is distributed under the terms of:
-Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
-**************************************************************************************************** */
 package com.sampleproject.iuscl;
 
 import org.iuscl.forms.IusCLApplication;
 
-import lombok.extern.slf4j.Slf4j;
-
-/** IusCL application class */
-@Slf4j
+/**
+ * IusCL application
+ */
 public class SampleProject {
 
-	/* Program */
-	public static void main(String[] args) {
+	public static final String APPLICATION_TITLE = "IusCL Application Title";
+	public static final String APPLICATION_MAIN_ICON_RESOURCE_PATH = "resources/application/MAINICON.ico";
 
+	/* Auto-create forms */
+	public static final MainForm mainForm = new MainForm();
+
+	public static Form5 form5 = new Form5();
+
+	public static Form13 form13 = new Form13();
+
+	public static Form16 form16 = new Form16();
+
+	/**
+	 * Application start
+	 */
+	public static void run() {
 		/* Initialize the application */
 		IusCLApplication.initialize();
-		IusCLApplication.setTitle("Sample Project Title");
+		IusCLApplication.setTitle(APPLICATION_TITLE);
+		IusCLApplication.setMainIconResourcePath(APPLICATION_MAIN_ICON_RESOURCE_PATH);
 
-		/* Auto-create forms */
-		//MainForm mainForm = new MainForm();
-		Form3 form3 = new Form3();
-		
 		/* The main form */
-		IusCLApplication.setMainForm(form3);
+		IusCLApplication.setMainForm(form16);
 
 		/* Application loop */
 		IusCLApplication.run();
+	}
+
+	public static void main(String[] args) {
+		/* Run the application */
+		run();
 	}
 }

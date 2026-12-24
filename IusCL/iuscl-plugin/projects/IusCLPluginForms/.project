@@ -18,17 +18,17 @@
 		<link>
 			<name>iuscl-packages</name>
 			<type>2</type>
-			<location>../../iuscl-plugin/dist/application/lib/iuscl-packages</location>
+			<locationURI>iuscl-plugin/dist/application/lib/iuscl-packages</locationURI>
 		</link>
 		<link>
-			<name>pluginsrc</name>
+			<name>java</name>
 			<type>2</type>
-			<location>../../iuscl-plugin/src</location>
+			<location>C:/Endava/EndevLocal/IusCL/IusCL/IusCL/iuscl-plugin/src/main/java</location>
 		</link>
 		<link>
 			<name>resources</name>
 			<type>2</type>
-			<location>../../iuscl-plugin/resources</location>
+			<location>C:/Endava/EndevLocal/IusCL/IusCL/IusCL/iuscl-plugin/resources</location>
 		</link>
 	</linkedResources>
 </projectDescription>

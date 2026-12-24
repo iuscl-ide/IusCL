@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+IusCL form design-time visual layout - iuscl.org
+-->
 <object>
   <BorderIcons.Maximize>false</BorderIcons.Maximize>
   <BorderIcons.Minimize>false</BorderIcons.Minimize>
@@ -31,7 +34,7 @@
       <Height>65</Height>
       <Name>headerImage</Name>
       <ParentColor>false</ParentColor>
-      <Picture>IusCLPluginActionsBaseForm/headerImage_Picture.png</Picture>
+      <Picture>org/iuscl/plugin/forms/IusCLPluginActionsBaseForm/headerImage_Picture.png</Picture>
       <Width>656</Width>
     </object>
     <object name="panel5">

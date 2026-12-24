@@ -13,7 +13,7 @@ import java.text.MessageFormat;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.iuscl.plugin.ide.IusCLDesignErrorUtils;
+import org.iuscl.plugin.design.IusCLDesignErrorUtils;
 import org.iuscl.sysutils.IusCLFileUtils;
 
 import lombok.AccessLevel;
@@ -46,7 +46,7 @@ public class IusCLFormClassLoader extends ClassLoader {
 		try (FileInputStream fileInputStream = new FileInputStream(fileClassFullPath)) {
 			result = fileInputStream.readAllBytes();
 		} catch (IOException ioException) {
-			String exceptionMessage = MessageFormat.format("\"Error getting implementation class: \"{0}\" from folder: \"{1}\"", canonicalClassName,
+			String exceptionMessage = MessageFormat.format("Error getting implementation class: \"{0}\" from folder: \"{1}\"", canonicalClassName,
 					classesFolder);
 			log.error(exceptionMessage, ioException);
 			IusCLDesignErrorUtils.showEclipseErrorDialog(exceptionMessage, ioException);

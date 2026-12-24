@@ -7,6 +7,8 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.controls;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.util.EnumSet;
 import java.util.List;
 
@@ -33,7 +35,6 @@ import org.iuscl.events.IusCLMouseMoveEvent;
 import org.iuscl.events.IusCLMouseWheelEvent;
 import org.iuscl.events.IusCLMouseWheelUpDownEvent;
 import org.iuscl.events.IusCLNotifyEvent;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.forms.IusCLCursor;
 import org.iuscl.forms.IusCLCursor.IusCLPredefinedCursors;
 import org.iuscl.forms.IusCLForm;
@@ -1049,7 +1050,7 @@ public class IusCLControl extends IusCLComponent {
 				containerControl.getControls().get(index).getSwtControl().moveAbove(null);
 			}
 		}
-		if (IusCLApplication.getIsRunning() && IusCLControl.this.getVisible()) {
+		if (APP.getIsRunning() && IusCLControl.this.getVisible()) {
 			setVisible(true);
 		}
 		oldSwtControl.setMenu(null);

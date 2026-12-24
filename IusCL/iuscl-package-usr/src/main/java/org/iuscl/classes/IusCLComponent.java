@@ -64,7 +64,8 @@ public class IusCLComponent extends IusCLPersistent {
 		if (ownerComponent != null) {
 			ownerComponent.getComponents().add(this);
 		}
-		formIsInDesignMode = this.findForm().getIsInDesignMode();
+		/* Containing form is opened in design */
+		formIsInDesignMode = this.findForm().getIsInDesignMode();	
 
 		defineProperty("Name", IusCLPropertyType.ptString, "defaultName");
 	}

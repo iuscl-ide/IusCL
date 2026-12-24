@@ -7,9 +7,10 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.sysctrls;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import org.iuscl.classes.IusCLComponent;
 import org.iuscl.events.IusCLMessageEvent;
-import org.iuscl.forms.IusCLApplication;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -38,13 +39,13 @@ public class IusCLApplicationEvents extends IusCLComponent {
 	public void setEnabled(boolean enabled) {
 		this.enabled = enabled;
 
-		if (IusCLApplication.getApplicationEvents().indexOf(this) == -1) {
+		if (APP.getApplicationEvents().indexOf(this) == -1) {
 			if (enabled) {
-				IusCLApplication.getApplicationEvents().add(this);
+				APP.getApplicationEvents().add(this);
 			}
 		} else {
 			if (!enabled) {
-				IusCLApplication.getApplicationEvents().remove(this);
+				APP.getApplicationEvents().remove(this);
 			}
 		}
 	}

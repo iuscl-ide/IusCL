@@ -7,6 +7,8 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.comctrls;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,7 +16,6 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.widgets.Display;
 import org.iuscl.classes.IusCLComponent;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.forms.IusCLForm;
 import org.iuscl.graphics.IusCLGraphic;
 import org.iuscl.graphics.IusCLPicture;
@@ -58,7 +59,7 @@ public class IusCLImageList extends IusCLComponent {
 		if (IusCLStrUtils.isNotNullNotEmpty(propertyValue)) {
 			IusCLForm form = this.findForm();
 
-			List<?> resImages = IusCLApplication.getItemsFromFormResource(form.getClass(), propertyValue);
+			List<?> resImages = APP.getItemsFromFormResource(form.getClass(), propertyValue);
 
 			for (int index = 0; index < resImages.size(); index++) {
 				Element jdomItemElement = (Element) resImages.get(index);
@@ -77,7 +78,7 @@ public class IusCLImageList extends IusCLComponent {
 
 				IusCLPicture picture = new IusCLPicture();
 
-				IusCLApplication.loadFromFormResource(picture, form.getClass(), imageFormAndFileName);
+				APP.loadFromFormResource(picture, form.getClass(), imageFormAndFileName);
 
 				if (initialSimpleFileName != null) {
 					picture.setInitialSimpleFileName(initialSimpleFileName);

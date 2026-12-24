@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+IusCL form design-time visual layout - iuscl.org
+-->
+<object>
+  <Caption>Form10 * Caption</Caption>
+  <ClientHeight>601</ClientHeight>
+  <ClientWidth>784</ClientWidth>
+  <Left>100</Left>
+  <Name>form10</Name>
+  <Top>100</Top>
+</object>
+

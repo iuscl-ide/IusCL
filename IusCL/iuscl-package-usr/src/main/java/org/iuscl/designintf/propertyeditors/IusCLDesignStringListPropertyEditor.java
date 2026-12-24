@@ -7,6 +7,8 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.designintf.propertyeditors;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.io.InputStream;
 
 import org.eclipse.swt.SWT;
@@ -25,7 +27,6 @@ import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.TreeItem;
 import org.iuscl.classes.IusCLPersistent;
 import org.iuscl.classes.IusCLStrings;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.sysutils.IusCLFileUtils;
 import org.iuscl.sysutils.IusCLStrUtils;
 
@@ -155,12 +156,12 @@ public class IusCLDesignStringListPropertyEditor extends IusCLDesignPropertyEdit
 		// IusCLForm form = persistent.getPersistentForm();
 		// String formClassName = form.getClass().getCanonicalName();
 		// final String resFileName = IusCLFileUtils.includeTrailingPathDelimiter(
-		// IusCLApplication.getResFolder(formClassName));
+		// APP.getResFolder(formClassName));
 
 		/* Strings */
 		if (IusCLStrUtils.isNotNullNotEmpty(propertyValue)) {
 			IusCLStrings strings = new IusCLStrings();
-			strings.loadFromFile(IusCLApplication.getFormsResFolder(persistent.getPersistentForm().getClass()) + propertyValue);
+			strings.loadFromFile(APP.getFormsResFolder(persistent.getPersistentForm().getClass()) + propertyValue);
 			lines = strings.getText();
 			stringsMemo.setText(lines);
 
@@ -238,7 +239,7 @@ public class IusCLDesignStringListPropertyEditor extends IusCLDesignPropertyEdit
 				IusCLStrings strings = new IusCLStrings();
 				strings.setText(retText);
 				String txtFile = persistent.getPersistentFormAndResName(propertyName) + ".txt";
-				String destFileName = IusCLApplication.getFormsResFolder(persistent.getPersistentForm().getClass())
+				String destFileName = APP.getFormsResFolder(persistent.getPersistentForm().getClass())
 						+ txtFile.replace("/", IusCLFileUtils.getPathDelimiter());
 				strings.saveToFile(destFileName);
 

@@ -7,6 +7,8 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.designintf.propertyeditors;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.io.InputStream;
 
 import org.eclipse.swt.SWT;
@@ -26,7 +28,6 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.TreeItem;
 import org.iuscl.classes.IusCLPersistent;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.graphics.formats.IusCLIcon;
 import org.iuscl.sysutils.IusCLFileUtils;
 import org.iuscl.sysutils.IusCLStrUtils;
@@ -174,7 +175,7 @@ public class IusCLDesignIconPropertyEditor extends IusCLDesignPropertyEditor {
 
 		if (IusCLStrUtils.isNotNullNotEmpty(propertyValue)) {
 			icon = new IusCLIcon();
-			icon.loadFromFile(IusCLApplication.getFormsResFolder(persistent.getPersistentForm().getClass()) + propertyValue);
+			icon.loadFromFile(APP.getFormsResFolder(persistent.getPersistentForm().getClass()) + propertyValue);
 		}
 
 		pictureComposite.addPaintListener(swtPaintEvent -> {
@@ -341,11 +342,11 @@ public class IusCLDesignIconPropertyEditor extends IusCLDesignPropertyEditor {
 		okButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			if (pictureFileName != null) {
 				if (IusCLStrUtils.isNotNullNotEmpty(propertyValue)) {
-					IusCLFileUtils.deleteFile(IusCLApplication.getFormsResFolder(persistent.getPersistentForm().getClass()) + propertyValue);
+					IusCLFileUtils.deleteFile(APP.getFormsResFolder(persistent.getPersistentForm().getClass()) + propertyValue);
 				}
 
 				String picFile = persistent.getPersistentFormAndResName(propertyName) + "." + IusCLFileUtils.extractFileExt(pictureFileName, true);
-				String destFileName = IusCLApplication.getFormsResFolder(persistent.getPersistentForm().getClass())
+				String destFileName = APP.getFormsResFolder(persistent.getPersistentForm().getClass())
 						+ picFile.replace("/", IusCLFileUtils.getPathDelimiter());
 				IusCLFileUtils.copyFile(pictureFileName, destFileName);
 

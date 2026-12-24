@@ -7,11 +7,12 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.extctrls;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.ToolTip;
 import org.eclipse.swt.widgets.TrayItem;
 import org.iuscl.classes.IusCLComponent;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.graphics.IusCLPicture;
 import org.iuscl.menus.IusCLPopupMenu;
 import org.iuscl.sysutils.IusCLGraphUtils;
@@ -73,7 +74,7 @@ public class IusCLTrayIcon extends IusCLComponent {
 
 		defineProperty("PopupMenu", IusCLPropertyType.ptComponent, "", IusCLPopupMenu.class);
 
-		swtTrayItem = new TrayItem(IusCLApplication.getSwtDisplay().getSystemTray(), SWT.NONE);
+		swtTrayItem = new TrayItem(APP.getSwtDisplay().getSystemTray(), SWT.NONE);
 
 		swtTrayItem.addListener(SWT.MenuDetect, _ -> {
 			if (popupMenu != null) {

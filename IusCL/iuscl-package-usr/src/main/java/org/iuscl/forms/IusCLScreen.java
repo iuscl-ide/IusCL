@@ -50,8 +50,8 @@ public class IusCLScreen extends IusCLComponent {
 //		super(null);
 //	}
 
-	private void calculateMargins(IusCLFormBorderStyle borderStyle, int createParams) {
-		Shell swtShell = new Shell(IusCLApplication.getSwtDisplay(), createParams);
+	private void calculateMargins(Display swtDisplay, IusCLFormBorderStyle borderStyle, int createParams) {
+		Shell swtShell = new Shell(swtDisplay, createParams);
 		swtShell.setBounds(0, 0, 300, 300);
 
 		/* GetWindowRect */
@@ -75,17 +75,17 @@ public class IusCLScreen extends IusCLComponent {
 		swtShell.dispose();
 	}
 
-	public void calculateMetrics() {
-		calculateMargins(IusCLFormBorderStyle.bsNone, SWT.NO_TRIM);
-		calculateMargins(IusCLFormBorderStyle.bsSingle, SWT.TITLE | SWT.BORDER | SWT.CLOSE);
-		calculateMargins(IusCLFormBorderStyle.bsSizeable, SWT.TITLE | SWT.BORDER | SWT.RESIZE | SWT.CLOSE);
-		calculateMargins(IusCLFormBorderStyle.bsDialog, SWT.TITLE | SWT.BORDER);
-		calculateMargins(IusCLFormBorderStyle.bsSizeDialog, SWT.TITLE | SWT.BORDER | SWT.RESIZE);
-		calculateMargins(IusCLFormBorderStyle.bsToolWindow, SWT.TITLE | SWT.BORDER | SWT.TOOL | SWT.CLOSE);
-		calculateMargins(IusCLFormBorderStyle.bsSizeToolWindow, SWT.TITLE | SWT.BORDER | SWT.RESIZE | SWT.TOOL | SWT.CLOSE);
+	public void calculateMetrics(Display swtDisplay) {
+		calculateMargins(swtDisplay, IusCLFormBorderStyle.bsNone, SWT.NO_TRIM);
+		calculateMargins(swtDisplay, IusCLFormBorderStyle.bsSingle, SWT.TITLE | SWT.BORDER | SWT.CLOSE);
+		calculateMargins(swtDisplay, IusCLFormBorderStyle.bsSizeable, SWT.TITLE | SWT.BORDER | SWT.RESIZE | SWT.CLOSE);
+		calculateMargins(swtDisplay, IusCLFormBorderStyle.bsDialog, SWT.TITLE | SWT.BORDER);
+		calculateMargins(swtDisplay, IusCLFormBorderStyle.bsSizeDialog, SWT.TITLE | SWT.BORDER | SWT.RESIZE);
+		calculateMargins(swtDisplay, IusCLFormBorderStyle.bsToolWindow, SWT.TITLE | SWT.BORDER | SWT.TOOL | SWT.CLOSE);
+		calculateMargins(swtDisplay, IusCLFormBorderStyle.bsSizeToolWindow, SWT.TITLE | SWT.BORDER | SWT.RESIZE | SWT.TOOL | SWT.CLOSE);
 
 		/* Menu */
-		Shell swtResizableShell = new Shell(IusCLApplication.getSwtDisplay(), SWT.SHELL_TRIM);
+		Shell swtResizableShell = new Shell(swtDisplay, SWT.SHELL_TRIM);
 		swtResizableShell.setBounds(0, 0, 300, 300);
 
 		Menu swtMenu = new Menu(swtResizableShell, SWT.BAR);

@@ -7,6 +7,8 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.plugin;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
@@ -16,8 +18,7 @@ import org.eclipse.core.runtime.Path;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.swt.graphics.Resource;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
-import org.iuscl.forms.IusCLApplication;
-import org.iuscl.plugin.ide.IusCLDesignErrorUtils;
+import org.iuscl.plugin.design.IusCLDesignErrorUtils;
 import org.osgi.framework.BundleContext;
 
 import lombok.Getter;
@@ -58,9 +59,9 @@ public class IusCLPlugin extends AbstractUIPlugin {
 			log.error(exceptionMessage, ioException);
 			IusCLDesignErrorUtils.showEclipseErrorDialog(exceptionMessage, ioException);
 		}
-		/* Default application for the plug-in to be used for dialogs */
-		IusCLApplication.setTitle("IusCL Design Application");
-		IusCLApplication.setInitialDir(pluginFolder);
+		/* Default application for the plug-in to be used for IDE dialogs */
+		APP.setTitle("IusCL Design Application");
+		APP.setInitialDir(pluginFolder);
 	}
 
 	@Override

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+IusCL project settings - iuscl.org
+-->
+<settings>
+	<applicationTitle>IusCL Application Title</applicationTitle>
+	<applicationTitleClass>com.sampleproject.iuscl.SampleProject</applicationTitleClass>
+	<autoCreateFormsClass>com.sampleproject.iuscl.SampleProject</autoCreateFormsClass>
+	<mainIconResourceRelativePath>resources/application/MAINICON.ico</mainIconResourceRelativePath>
+	<applicationVersion>1.0.0</applicationVersion>
+</settings>
+

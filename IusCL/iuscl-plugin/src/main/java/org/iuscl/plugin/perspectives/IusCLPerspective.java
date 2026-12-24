@@ -73,8 +73,8 @@ public class IusCLPerspective implements IPerspectiveFactory {
 	}
 
 	private void addNewWizardShortcuts() {
-		factory.addNewWizardShortcut("org.iuscl.plugin.ide.wizards.IusCLNewApplicationWizard");// NON-NLS-1
-		factory.addNewWizardShortcut("org.iuscl.plugin.ide.wizards.IusCLNewFormWizard");// NON-NLS-1
+		factory.addNewWizardShortcut("org.iuscl.plugin.design.wizards.IusCLNewApplicationWizard");// NON-NLS-1
+		factory.addNewWizardShortcut("org.iuscl.plugin.design.wizards.IusCLNewFormWizard");// NON-NLS-1
 	}
 
 	private void addViewShortcuts() {

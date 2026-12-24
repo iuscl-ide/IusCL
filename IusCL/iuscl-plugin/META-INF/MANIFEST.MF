@@ -4,6 +4,7 @@ Automatic-Module-Name: org.iuscl.ide
 Bundle-Name: IusCL IDE
 Bundle-SymbolicName: org.iuscl.ide;singleton:=true
 Bundle-Version: 2.0.0.qualifier
+Eclipse-BundleShape: jar
 Bundle-Activator: org.iuscl.plugin.IusCLPlugin
 Bundle-Vendor: IusCL - http://iuscl.org
 Require-Bundle: org.eclipse.core.runtime,

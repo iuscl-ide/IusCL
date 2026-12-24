@@ -14,7 +14,7 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.IActionBars;
 import org.eclipse.ui.part.ViewPart;
-import org.iuscl.plugin.ide.IusCLDesignIDE;
+import org.iuscl.plugin.design.IusCLDesignIDE;
 
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;

@@ -50,23 +50,23 @@ public class IusCLDesignPreferences {
 		return preferencesStore.getString(NEWAPP_FORMNAME);
 	}
 
-	public String getNewFormFormName() {
+	public String getNewFormName() {
 		return preferencesStore.getString(NEWFORM_FORMNAME);
 	}
 
-	public String getNewFormFormWidth() {
+	public String getNewFormWidth() {
 		return preferencesStore.getString(NEWFORM_WIDTH);
 	}
 
-	public String getNewFormFormHeight() {
+	public String getNewFormHeight() {
 		return preferencesStore.getString(NEWFORM_HEIGHT);
 	}
 
-	public String getNewFormFormLeft() {
+	public String getNewFormLeft() {
 		return preferencesStore.getString(NEWFORM_LEFT);
 	}
 
-	public String getNewFormFormTop() {
+	public String getNewFormTop() {
 		return preferencesStore.getString(NEWFORM_TOP);
 	}
 }

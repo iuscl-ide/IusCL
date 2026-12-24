@@ -7,6 +7,8 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.designintf.propertyeditors;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.text.MessageFormat;
 
 import org.eclipse.swt.SWT;
@@ -18,7 +20,6 @@ import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.TreeItem;
 import org.iuscl.classes.IusCLPersistent;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.graphics.IusCLColor;
 import org.iuscl.sysutils.IusCLErrorUtils;
 
@@ -52,7 +53,7 @@ public class IusCLDesignColorPropertyEditor extends IusCLDesignPropertyEditor {
 
 		enumColorComboEditor.addMouseListener(MouseListener.mouseDoubleClickAdapter(_ -> {
 			enumColorComboEditor.removeFocusListener(swtFocusLostListener);
-			ColorDialog colorDialog = new ColorDialog(IusCLApplication.getSwtApplicationShell());
+			ColorDialog colorDialog = new ColorDialog(APP.getSwtApplicationShell());
 			colorDialog.setText(propertyName);
 			colorDialog.setRGB(new RGB(color.getRed(), color.getGreen(), color.getBlue()));
 			RGB returnRGB = colorDialog.open();

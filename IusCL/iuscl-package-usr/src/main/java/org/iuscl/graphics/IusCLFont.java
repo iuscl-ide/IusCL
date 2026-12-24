@@ -7,12 +7,13 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.graphics;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Font;
 import org.eclipse.swt.graphics.FontData;
 import org.iuscl.classes.IusCLOS;
 import org.iuscl.classes.IusCLPersistent;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.graphics.IusCLColor.IusCLStandardColors;
 import org.iuscl.sysutils.IusCLStrUtils;
 
@@ -41,7 +42,7 @@ public class IusCLFont extends IusCLPersistent {
 	public IusCLFont() {
 		super();
 
-		setSwtFont(IusCLApplication.getSwtDisplay().getSystemFont());
+		setSwtFont(APP.getSwtDisplay().getSystemFont());
 
 		defineFontProperties(this, null, this);
 
@@ -137,7 +138,7 @@ public class IusCLFont extends IusCLPersistent {
 		// swtFontData.data.lfStrikeOut = 1;
 		// }
 
-		swtFont = new Font(IusCLApplication.getSwtDisplay(), swtFontData);
+		swtFont = new Font(APP.getSwtDisplay(), swtFontData);
 
 		invokeNotify();
 	}

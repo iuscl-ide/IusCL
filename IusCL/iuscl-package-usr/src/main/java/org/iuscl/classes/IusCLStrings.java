@@ -101,7 +101,8 @@ public class IusCLStrings extends IusCLObject {
 		if (text == null) {
 			return;
 		}
-		String[] splitStrings = text.split(IusCLStrUtils.sLineBreak());
+		//String[] splitStrings = text.split(IusCLStrUtils.sLineBreak());
+		String[] splitStrings = text.split("\\R");
 		strings.addAll(Arrays.asList(splitStrings));
 //		for (int index = 0; index < splitStrings.length; index++) {
 //			strings.add(splitStrings[index]);
@@ -153,7 +154,9 @@ public class IusCLStrings extends IusCLObject {
 	}
 
 	public void saveToFile(String fileName) {
-		IusCLFileUtils.createFile(fileName);
+		if (!IusCLFileUtils.fileExists(fileName)) {
+			IusCLFileUtils.createFile(fileName);	
+		}
 		try (OutputStream outputStream = new FileOutputStream(fileName)) {
 			saveToStream(outputStream);
 		} catch (IOException ioException) {

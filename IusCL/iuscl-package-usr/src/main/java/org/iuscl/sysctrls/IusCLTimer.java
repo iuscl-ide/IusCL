@@ -7,10 +7,11 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.sysctrls;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import org.iuscl.classes.IusCLComponent;
 import org.iuscl.events.IusCLEvent;
 import org.iuscl.events.IusCLNotifyEvent;
-import org.iuscl.forms.IusCLApplication;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -52,7 +53,7 @@ public class IusCLTimer extends IusCLComponent {
 				}
 
 				if (IusCLTimer.this.enabled) {
-					IusCLApplication.getSwtDisplay().timerExec(interval, swtTimer);
+					APP.getSwtDisplay().timerExec(interval, swtTimer);
 				}
 			}
 		};
@@ -62,9 +63,9 @@ public class IusCLTimer extends IusCLComponent {
 		this.enabled = enabled;
 
 		if (enabled) {
-			IusCLApplication.getSwtDisplay().timerExec(interval, swtTimer);
+			APP.getSwtDisplay().timerExec(interval, swtTimer);
 		} else {
-			IusCLApplication.getSwtDisplay().timerExec(-1, swtTimer);
+			APP.getSwtDisplay().timerExec(-1, swtTimer);
 		}
 	}
 

@@ -86,6 +86,9 @@ public class IusCLFileUtils {
 	}
 
 	public boolean fileExists(String fileName) {
+		if (!IusCLStrUtils.isNotNullNotEmpty(fileName)) {
+			return false;
+		}
 		File javaFile = new File(fileName);
 		return javaFile.exists() && javaFile.isFile();
 	}
@@ -99,7 +102,7 @@ public class IusCLFileUtils {
 		if (!folderExists(folder)) {
 			File javaFolder = new File(folder);
 			if (!javaFolder.mkdirs()) {
-				String exceptionMessage = MessageFormat.format("\"Error creating the folder: \"{0}\"", folder);
+				String exceptionMessage = MessageFormat.format("Error creating the folder: \"{0}\"", folder);
 				log.error(exceptionMessage);
 				IusCLErrorUtils.showErrorDialog(exceptionMessage);
 			}
@@ -113,12 +116,12 @@ public class IusCLFileUtils {
 		File javaFile = new File(fileName);
 		try {
 			if (!javaFile.createNewFile()) {
-				String exceptionMessage = MessageFormat.format("\"Error creating new file: \"{0}\"", fileName);
+				String exceptionMessage = MessageFormat.format("Error creating new file: \"{0}\"", fileName);
 				log.error(exceptionMessage);
 				IusCLErrorUtils.showErrorDialog(exceptionMessage);
 			}
 		} catch (IOException ioException) {
-			String exceptionMessage = MessageFormat.format("\"Error creating new file: \"{0}\"", fileName);
+			String exceptionMessage = MessageFormat.format("Error creating new file: \"{0}\"", fileName);
 			log.error(exceptionMessage, ioException);
 			IusCLErrorUtils.showErrorDialog(exceptionMessage, ioException);
 		}
@@ -161,7 +164,7 @@ public class IusCLFileUtils {
 		try {
 			Files.deleteIfExists(Paths.get(fileName));
 		} catch (IOException ioException) {
-			String exceptionMessage = MessageFormat.format("\"Error deleting file: \"{0}\"", fileName);
+			String exceptionMessage = MessageFormat.format("Error deleting file: \"{0}\"", fileName);
 			log.error(exceptionMessage, ioException);
 			IusCLErrorUtils.showErrorDialog(exceptionMessage, ioException);
 		}
@@ -171,7 +174,7 @@ public class IusCLFileUtils {
 		try {
 			Files.deleteIfExists(Paths.get(folderName));
 		} catch (IOException ioException) {
-			String exceptionMessage = MessageFormat.format("\"Error deleting empty folder: \"{0}\"", folderName);
+			String exceptionMessage = MessageFormat.format("Error deleting empty folder: \"{0}\"", folderName);
 			log.error(exceptionMessage, ioException);
 			IusCLErrorUtils.showErrorDialog(exceptionMessage, ioException);
 		}
@@ -331,7 +334,7 @@ public class IusCLFileUtils {
 		File newfile = new File(newFileName);
 
 		if (!oldfile.renameTo(newfile)) {
-			String exceptionMessage = MessageFormat.format("\"Error renaming file: \"{0}\" as \"{1}\"", fileOldNameIncludingPath, newFileName);
+			String exceptionMessage = MessageFormat.format("Error renaming file: \"{0}\" as \"{1}\"", fileOldNameIncludingPath, newFileName);
 			log.error(exceptionMessage);
 			IusCLErrorUtils.showErrorDialog(exceptionMessage);
 		}
@@ -354,7 +357,7 @@ public class IusCLFileUtils {
 		File newFolder = new File(newFolderName);
 
 		if (!oldFolder.renameTo(newFolder)) {
-			String exceptionMessage = MessageFormat.format("\"Error renaming folder: \"{0}\" as \"{1}\"", folderOldNameIncludingPath, newFolderName);
+			String exceptionMessage = MessageFormat.format("Error renaming folder: \"{0}\" as \"{1}\"", folderOldNameIncludingPath, newFolderName);
 			log.error(exceptionMessage);
 			IusCLErrorUtils.showErrorDialog(exceptionMessage);
 		}

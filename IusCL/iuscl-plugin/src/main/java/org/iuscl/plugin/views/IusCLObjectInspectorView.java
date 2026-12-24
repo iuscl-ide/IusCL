@@ -49,8 +49,8 @@ import org.iuscl.forms.IusCLForm;
 import org.iuscl.obj.IusCLObjUtils;
 import org.iuscl.obj.IusCLParam;
 import org.iuscl.plugin.IusCLPlugin;
-import org.iuscl.plugin.ide.IusCLDesignIDE;
-import org.iuscl.plugin.ide.IusCLDesignIDE.IusCLDesignIDEState;
+import org.iuscl.plugin.design.IusCLDesignIDE;
+import org.iuscl.plugin.design.IusCLDesignIDE.IusCLDesignIDEState;
 import org.iuscl.sysutils.IusCLStrUtils;
 
 import lombok.AccessLevel;

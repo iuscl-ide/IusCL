@@ -7,6 +7,8 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.designintf.propertyeditors;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.FocusListener;
 import org.eclipse.swt.events.KeyListener;
@@ -24,7 +26,6 @@ import org.eclipse.swt.widgets.FontDialog;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.TreeItem;
 import org.iuscl.classes.IusCLPersistent;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.graphics.IusCLColor;
 import org.iuscl.graphics.IusCLFont;
 
@@ -120,7 +121,7 @@ public class IusCLDesignFontPropertyEditor extends IusCLDesignPropertyEditor {
 	}
 
 	private void clickButton() {
-		FontDialog swtFontDialog = new FontDialog(IusCLApplication.getSwtApplicationShell());
+		FontDialog swtFontDialog = new FontDialog(APP.getSwtApplicationShell());
 
 		swtFontDialog.setText("Font");
 		swtFontDialog.setFontList(modifiedFont.getSwtFont().getFontData());

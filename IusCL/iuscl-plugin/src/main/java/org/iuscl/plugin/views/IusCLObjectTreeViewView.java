@@ -44,8 +44,8 @@ import org.iuscl.designintf.componenteditors.IusCLDesignComponentEditorVerb;
 import org.iuscl.designintf.componenteditors.IusCLDesignSelection;
 import org.iuscl.forms.IusCLForm;
 import org.iuscl.obj.IusCLObjUtils;
-import org.iuscl.plugin.ide.IusCLDesignIDE;
-import org.iuscl.plugin.ide.IusCLDesignIDE.IusCLDesignIDEState;
+import org.iuscl.plugin.design.IusCLDesignIDE;
+import org.iuscl.plugin.design.IusCLDesignIDE.IusCLDesignIDEState;
 import org.iuscl.sysutils.IusCLStrUtils;
 
 import lombok.AccessLevel;

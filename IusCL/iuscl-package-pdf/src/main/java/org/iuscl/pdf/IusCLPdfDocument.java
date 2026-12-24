@@ -7,13 +7,14 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.pdf;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.text.MessageFormat;
 
 import org.eclipse.swt.program.Program;
 import org.iuscl.classes.IusCLComponent;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.graphics.IusCLFont;
 import org.iuscl.sysutils.IusCLErrorUtils;
 
@@ -153,7 +154,7 @@ public class IusCLPdfDocument extends IusCLPdfComponent {
 			if (title != null) {
 				iTextDocument.addTitle(title);
 			} else {
-				iTextDocument.addTitle(IusCLApplication.getTitle());
+				iTextDocument.addTitle(APP.getTitle());
 			}
 			iTextWriter.setBoxSize("contentOnly", new Rectangle(marginLeftF, // llx
 					marginBottomF + footerHeight, // lly

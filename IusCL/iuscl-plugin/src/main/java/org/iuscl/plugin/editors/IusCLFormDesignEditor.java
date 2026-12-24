@@ -7,6 +7,8 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.plugin.editors;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -90,7 +92,6 @@ import org.iuscl.designintf.componenteditors.IusCLDesignSelection;
 import org.iuscl.designintf.packages.IusCLDesignEventInfo;
 import org.iuscl.events.IusCLNotifyEvent;
 import org.iuscl.extctrls.IusCLImage;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.forms.IusCLForm;
 import org.iuscl.forms.IusCLForm.IusCLFormBorderStyle;
 import org.iuscl.forms.IusCLForm.IusCLFormPosition;
@@ -103,9 +104,11 @@ import org.iuscl.menus.IusCLMainMenu;
 import org.iuscl.menus.IusCLMenuItem;
 import org.iuscl.obj.IusCLObjUtils;
 import org.iuscl.obj.IusCLParam;
-import org.iuscl.plugin.ide.IusCLDesignErrorUtils;
-import org.iuscl.plugin.ide.IusCLDesignIDE;
-import org.iuscl.plugin.ide.IusCLDesignIDE.IusCLDesignIDEState;
+import org.iuscl.plugin.design.IusCLDesignApplicationSettings;
+import org.iuscl.plugin.design.IusCLDesignErrorUtils;
+import org.iuscl.plugin.design.IusCLDesignIDE;
+import org.iuscl.plugin.design.IusCLDesignIDE.IusCLDesignIDEState;
+import org.iuscl.plugin.design.IusCLDesignUtils;
 import org.iuscl.stdctrls.IusCLLabel;
 import org.iuscl.stdctrls.IusCLLabel.IusCLAlignment;
 import org.iuscl.system.IusCLObject;
@@ -113,6 +116,7 @@ import org.iuscl.sysutils.IusCLFileSearchRec;
 import org.iuscl.sysutils.IusCLFileUtils;
 import org.iuscl.sysutils.IusCLStrUtils;
 import org.iuscl.types.IusCLPoint;
+import org.jboss.forge.roaster.model.source.JavaClassSource;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -131,7 +135,7 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 	private static final String EMPTY_STRING = "";
 	private static final String DOT_JAVA = ".java";
 	private static final String DOT_IUSCLFM = ".iusclfm";
-	
+
 	private static final int DESIGN_PAGE = 0;
 	private static final int NONCONTROLS_PAGE = 1;
 	private static final int VIEWASTEXT_PAGE = 2;
@@ -201,7 +205,6 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 	/* View As Text page */
 	StructuredTextEditor formIusCLFMXMLEditor;
 	ITextEditor formJavaSourceTextEditor = null;
-	ITextEditor applicationJavaSourceTextEditor = null;
 
 	/* Listeners */
 
@@ -218,8 +221,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 				}
 			}
 			/* Component editor */
-			final IusCLDesignComponentEditor componentEditor = IusCLDesignIDE.getDesignComponentEditor(designComponent.getClass().getCanonicalName(),
-					designComponent);
+			final IusCLDesignComponentEditor componentEditor = IusCLDesignIDE
+					.getDesignComponentEditor(designComponent.getClass().getCanonicalName(), designComponent);
 			/* Menu items to add */
 			int verbs = componentEditor.getVerbCount();
 			if (verbs > 0) {
@@ -231,10 +234,12 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 					swtMenuItem.setData(indexAdd);
 					swtMenuItem.addSelectionListener(SelectionListener.widgetSelectedAdapter(swtSelectionEvent -> {
 						MenuItem selectedMenuItem = (MenuItem) swtSelectionEvent.widget;
-						IusCLDesignComponentEditorVerb verb = componentEditor.executeVerb((Integer) (selectedMenuItem.getData()));
+						IusCLDesignComponentEditorVerb verb = componentEditor
+								.executeVerb((Integer) (selectedMenuItem.getData()));
 						if (verb != null) {
 							/* Invoke the verb */
-							IusCLObjUtils.invokeMethod(IusCLFormDesignEditor.this, verb.getMethodName(), verb.getParams());
+							IusCLObjUtils.invokeMethod(IusCLFormDesignEditor.this, verb.getMethodName(),
+									verb.getParams());
 						}
 					}));
 					componentEditor.prepareItem(indexAdd, swtMenuItem);
@@ -265,7 +270,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 				int trackerHeight = designComponentTracker.getSize().y;
 
 				if (!((trackerLeft == 0) && (trackerTop == 0) && (trackerWidth == 0) && (trackerHeight == 0))) {
-					IusCLContainerControl containerControl = (IusCLContainerControl) designComponentTracker.getParent().getData();
+					IusCLContainerControl containerControl = (IusCLContainerControl) designComponentTracker.getParent()
+							.getData();
 					designControl.setBounds(trackerLeft - containerControl.getContainerClientLeft(),
 							trackerTop - containerControl.getContainerClientTop(), trackerWidth, trackerHeight);
 				}
@@ -302,8 +308,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 
 //				addDesignPaletteComponent(paletteComponentCanonicalClassName, mouseDownControl, new IusCLPoint(swtMouseEvent.x, swtMouseEvent.y));
 
-				addDesignComponent(paletteComponentCanonicalClassName, mouseDownControl, new IusCLPoint(swtMouseEvent.x, swtMouseEvent.y),
-						designForm);
+				addDesignComponent(paletteComponentCanonicalClassName, mouseDownControl,
+						new IusCLPoint(swtMouseEvent.x, swtMouseEvent.y), designForm);
 
 				IusCLDesignIDE.resetPaletteComponent();
 				return;
@@ -348,8 +354,10 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 			if (initialMouseTop == 0) {
 				initialMouseTop = mouseTop;
 			}
-			int trackerLeft = findGridX(controlLeft + mouseLeft) + controlLeft - (findGridX(controlLeft) + gridX * (initialMouseLeft / gridX));
-			int trackerTop = findGridY(controlTop + mouseTop) + controlTop - (findGridY(controlTop) + gridY * (initialMouseTop / gridY));
+			int trackerLeft = findGridX(controlLeft + mouseLeft) + controlLeft
+					- (findGridX(controlLeft) + gridX * (initialMouseLeft / gridX));
+			int trackerTop = findGridY(controlTop + mouseTop) + controlTop
+					- (findGridY(controlTop) + gridY * (initialMouseTop / gridY));
 			int trackerWidth = swtDesignControl.getSize().x;
 			int trackerHeight = swtDesignControl.getSize().y;
 			removeDesignGrid(designComponentTracker);
@@ -430,8 +438,10 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 				trackerHeight = findGridY(controlTop + controlHeight + mouseTop) - controlTop + 1;
 				break;
 			case C:
-				trackerLeft = findGridX(controlLeft + mouseLeft) + controlLeft - (findGridX(controlLeft) + gridX * (initialMouseLeft / gridX));
-				trackerTop = findGridY(controlTop + mouseTop) + controlTop - (findGridY(controlTop) + gridY * (initialMouseTop / gridY));
+				trackerLeft = findGridX(controlLeft + mouseLeft) + controlLeft
+						- (findGridX(controlLeft) + gridX * (initialMouseLeft / gridX));
+				trackerTop = findGridY(controlTop + mouseTop) + controlTop
+						- (findGridY(controlTop) + gridY * (initialMouseTop / gridY));
 				trackerWidth = controlWidth;
 				trackerHeight = controlHeight;
 				break;
@@ -470,6 +480,12 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		}
 	};
 
+	public IusCLFormDesignEditor() {
+		super();
+
+		ResourcesPlugin.getWorkspace().addResourceChangeListener(this);
+	}
+
 	private void invokeContributor() {
 		int left = 0;
 		int top = 0;
@@ -491,14 +507,15 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 			statusBarMessage = statusBarMessage + " (" + left + ", " + top + " - " + width + ", " + height + ")";
 		}
 		if (designControl instanceof IusCLWinControl designWinControl) {
-			statusBarMessage = statusBarMessage + " tab order " + designWinControl.getTabOrder() + ", tab stop " + designWinControl.getTabStop();
+			statusBarMessage = statusBarMessage + " tab order " + designWinControl.getTabOrder() + ", tab stop "
+					+ designWinControl.getTabStop();
 		}
 		IusCLFormDesignEditorContributor.getStatusField().setText(statusBarMessage);
 	}
 
 	private void invokeEditVerb() {
-		IusCLDesignComponentEditor componentEditor = IusCLDesignIDE.getDesignComponentEditor(designComponent.getClass().getCanonicalName(),
-				designComponent);
+		IusCLDesignComponentEditor componentEditor = IusCLDesignIDE
+				.getDesignComponentEditor(designComponent.getClass().getCanonicalName(), designComponent);
 
 		IusCLDesignComponentEditorVerb verb = componentEditor.edit();
 
@@ -541,12 +558,10 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		IEditorSite site = null;
 		if (page == formIusCLFMXMLEditor) {
 			site = new MultiPageEditorSite(this, page) {
-
 				@Override
 				public String getId() {
 					/* Sets this ID so nested editor is configured for XML source */
-					return "org.eclipse.core.runtime.xml.source";
-					// return ContentTypeIdForXML.ContentTypeID_XML + ".source"; //$NON-NLS-1$;
+					return "org.eclipse.core.runtime.xml.source"; //$NON-NLS-1$;
 				}
 			};
 		} else {
@@ -587,7 +602,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 				} else {
 					/* The event implementation is not defined */
 					Class<?> eventClass = changeProperty.getRefClass();
-					IusCLDesignEventInfo eventInfo = IusCLDesignIDE.getDesignEventInfos().get(eventClass.getSimpleName());
+					IusCLDesignEventInfo eventInfo = IusCLDesignIDE.getDesignEventInfos()
+							.get(eventClass.getSimpleName());
 
 					/* Imports */
 					for (int importIndex = 0; importIndex < eventInfo.getImports().size(); importIndex++) {
@@ -646,7 +662,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 
 					if (IusCLStrUtils.isNotNullNotEmpty(oldEventValue)) {
 						String newEventValue = newPropertyValue + eventProperty.getName().substring(2);
-						formJavaSource = IusCLStrUtils.replaceAllWholeWord(formJavaSource, oldEventValue, newEventValue);
+						formJavaSource = IusCLStrUtils.replaceAllWholeWord(formJavaSource, oldEventValue,
+								newEventValue);
 						designComponent.setPropertyValue(eventProperty.getName(), newEventValue);
 					}
 				}
@@ -655,13 +672,23 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 			/* Set form code */
 			setFormJavaSource(formJavaSource);
 
-			/* Change the form name in application code */
+			/* Change the form name in auto-create forms code */
 			if (designComponent instanceof IusCLForm) {
-				/* Get application code */
-				String applicationJavaSource = getApplicationJavaSource();
-				applicationJavaSource = IusCLStrUtils.replaceAllWholeWord(applicationJavaSource, oldPropertyValue, newPropertyValue);
-				/* Set application code */
-				setApplicationJavaSource(applicationJavaSource);
+				IFile thisFmFile = (IFile) this.getEditorInput().getAdapter(IFile.class);
+				IProject iProject = thisFmFile.getProject();
+				IusCLDesignApplicationSettings designApplicationSettings = IusCLDesignUtils.loadDesignApplicationSettings(iProject);
+				if (designApplicationSettings != null) {
+					String autoCreateFormsDeclarationClass = designApplicationSettings.getAutoCreateFormsDeclarationClass();
+					if (autoCreateFormsDeclarationClass != null) {
+						String autoCreateFormsDeclarationClassOSPath = IusCLDesignUtils.findJavaClassOSPathInProject(iProject, autoCreateFormsDeclarationClass);
+						JavaClassSource autoCreateFormsDeclarationClassSource = IusCLDesignUtils.loadJavaClassSourceFromFile(autoCreateFormsDeclarationClassOSPath);
+						if (autoCreateFormsDeclarationClassSource.hasField(oldPropertyValue)) {
+							autoCreateFormsDeclarationClassSource.getField(oldPropertyValue).setName(newPropertyValue);
+							/* Comments / Replacements / Enters */
+							IusCLStrUtils.saveStringToFile(autoCreateFormsDeclarationClassSource.toUnformattedString(), autoCreateFormsDeclarationClassOSPath);
+						}
+					}
+				}
 			}
 
 			/* Non-visual components name */
@@ -672,7 +699,7 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 			}
 
 			/* Resource names */
-			String formsResFolder = IusCLApplication.getFormsResFolder(designForm.getClass());
+			String formsResFolder = APP.getFormsResFolder(designForm.getClass());
 
 			String formResFolder = formsResFolder + designForm.getClass().getSimpleName();
 			String oldResPrefix = oldPropertyValue + "_";
@@ -698,10 +725,12 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		/* Form properties */
 		if (designComponent instanceof IusCLForm) {
 			/* Form size */
-			if ((propertyName.equalsIgnoreCase("Width") || propertyName.equalsIgnoreCase("Height") || propertyName.equalsIgnoreCase("ClientWidth")
-					|| propertyName.equalsIgnoreCase("ClientHeight"))) {
-				designPageScrolledComposite.setMinSize(designForm.getWidth() + (2 * DESIGN_BORDER), designForm.getHeight() + (2 * DESIGN_BORDER));
-				borderCaptureComposite.setSize(designForm.getWidth() + 2 * DESIGN_BORDER, designForm.getHeight() + 2 * DESIGN_BORDER);
+			if ((propertyName.equalsIgnoreCase("Width") || propertyName.equalsIgnoreCase("Height")
+					|| propertyName.equalsIgnoreCase("ClientWidth") || propertyName.equalsIgnoreCase("ClientHeight"))) {
+				designPageScrolledComposite.setMinSize(designForm.getWidth() + (2 * DESIGN_BORDER),
+						designForm.getHeight() + (2 * DESIGN_BORDER));
+				borderCaptureComposite.setSize(designForm.getWidth() + 2 * DESIGN_BORDER,
+						designForm.getHeight() + 2 * DESIGN_BORDER);
 				borderCaptureComposite.setBackgroundImage(createBorderCapture());
 				formReplacementComposite.setSize(designForm.getClientWidth(), designForm.getClientHeight());
 
@@ -729,7 +758,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 			}
 
 			/* Form border */
-			if (propertyName.equalsIgnoreCase("Caption") || propertyName.equalsIgnoreCase("Icon") || (propertyName.indexOf("BorderIcons") == 0)) {
+			if (propertyName.equalsIgnoreCase("Caption") || propertyName.equalsIgnoreCase("Icon")
+					|| (propertyName.indexOf("BorderIcons") == 0)) {
 				borderCaptureComposite.setBackgroundImage(createBorderCapture());
 			}
 
@@ -828,9 +858,7 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 					canonicalClassName = IusCLStrUtils.replaceAllExact(canonicalClassName, packageIPath.toString(), EMPTY_STRING);
 					canonicalClassName = IusCLStrUtils.replaceAllExact(canonicalClassName, "/", DOT);
 					canonicalClassName = IusCLStrUtils.replaceAllExact(canonicalClassName, DOT_JAVA, EMPTY_STRING);
-					canonicalClassName = IusCLStrUtils.replaceFirstExact(canonicalClassName, DOT, EMPTY_STRING);					
-//					canonicalClassName = javaFileIPath.toString().replaceAll(packageIPath.toString(), EMPTY_STRING);
-//					canonicalClassName = canonicalClassName.replaceAll("\\Q/\\E", ".").replace(DOT_JAVA, EMPTY_STRING).replaceFirst(".", EMPTY_STRING);
+					canonicalClassName = IusCLStrUtils.replaceFirstExact(canonicalClassName, DOT, EMPTY_STRING);
 				}
 			}
 
@@ -840,14 +868,14 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 
 			/* Form files */
 			String fmFile = iusclfmFile.getLocation().toOSString();
-			IusCLApplication.putFMFile(canonicalClassName, fmFile);
+			APP.putFMFile(canonicalClassName, fmFile);
 
 			IusCLFormClassLoader formClassLoader = new IusCLFormClassLoader();
 			formClassLoader.setParentClassLoader(this.getClass().getClassLoader());
 			formClassLoader.setClassesFolder(classesFolder);
 			Class<?> formClass = formClassLoader.loadClass(canonicalClassName);
 
-			IusCLApplication.setPutNextCreatedFormInDesignMode(true);
+			APP.setPutNextCreatedFormInDesignMode(true);
 			designForm = (IusCLForm) IusCLObjUtils.invokeConstructor(formClass);
 
 			designForm.getSwtShell().redraw();
@@ -866,12 +894,6 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		}
 	}
 
-	public IusCLFormDesignEditor() {
-		super();
-
-		ResourcesPlugin.getWorkspace().addResourceChangeListener(this);
-	}
-
 	private void createPageFormDesigner() {
 		/* Capture shell */
 		Image borderCapture = createBorderCapture();
@@ -881,7 +903,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		designPageScrolledComposite.setBackground(DESIGN_BACKGROUND_COLOR);
 		designPageScrolledComposite.setExpandHorizontal(true);
 		designPageScrolledComposite.setExpandVertical(true);
-		designPageScrolledComposite.setMinSize(designForm.getWidth() + (2 * DESIGN_BORDER), designForm.getHeight() + (2 * DESIGN_BORDER));
+		designPageScrolledComposite.setMinSize(designForm.getWidth() + (2 * DESIGN_BORDER),
+				designForm.getHeight() + (2 * DESIGN_BORDER));
 
 		/* Form holder */
 		designPageComposite = new Composite(designPageScrolledComposite, SWT.NONE);
@@ -899,16 +922,22 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 					int borderCaptureWidth = borderCaptureComposite.getBounds().width;
 					int borderCaptureHeight = borderCaptureComposite.getBounds().height;
 					if (swtControl == borderCaptureComposite) {
-						borderCaptureComposite.setLocation((designPageWidth - borderCaptureWidth) / 2, (designPageHeight - borderCaptureHeight) / 2);
+						borderCaptureComposite.setLocation((designPageWidth - borderCaptureWidth) / 2,
+								(designPageHeight - borderCaptureHeight) / 2);
 					}
 					if (swtControl == formReplacementComposite) {
 						formReplacementComposite.setLocation(
 								((designPageWidth - borderCaptureWidth
-										- IusCLScreen.getFormCompensateSize().get(designForm.getBorderStyle()).getWidth()) / 2) + DESIGN_BORDER
+										- IusCLScreen.getFormCompensateSize().get(designForm.getBorderStyle())
+												.getWidth())
+										/ 2) + DESIGN_BORDER
 										+ IusCLScreen.getFormMargins().get(designForm.getBorderStyle()).getLeft(),
 								((designPageHeight - borderCaptureHeight
-										- IusCLScreen.getFormCompensateSize().get(designForm.getBorderStyle()).getHeight()) / 2) + DESIGN_BORDER
-										+ IusCLScreen.getFormMargins().get(designForm.getBorderStyle()).getTop() + menuBarHeight);
+										- IusCLScreen.getFormCompensateSize().get(designForm.getBorderStyle())
+												.getHeight())
+										/ 2) + DESIGN_BORDER
+										+ IusCLScreen.getFormMargins().get(designForm.getBorderStyle()).getTop()
+										+ menuBarHeight);
 					}
 				}
 			}
@@ -936,7 +965,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 
 		/* Border capture */
 		borderCaptureComposite = new Composite(designPageComposite, SWT.NONE);
-		borderCaptureComposite.setSize(designForm.getWidth() + 2 * DESIGN_BORDER, designForm.getHeight() + 2 * DESIGN_BORDER);
+		borderCaptureComposite.setSize(designForm.getWidth() + 2 * DESIGN_BORDER,
+				designForm.getHeight() + 2 * DESIGN_BORDER);
 		borderCaptureComposite.setBackground(DESIGN_BACKGROUND_COLOR);
 		borderCaptureComposite.setForeground(THUMB_COLOR);
 		borderCaptureComposite.setBackgroundImage(borderCapture);
@@ -1020,10 +1050,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 
 	private void fillNonVisualComponentsTable() {
 		nonVisualComponentsTable.removeAll();
-
 		for (int index = 0; index < designForm.getComponents().size(); index++) {
 			IusCLComponent component = designForm.getComponents().get(index);
-
 			if ((!(component instanceof IusCLControl)) && (!(component.getIsSubComponent()))) {
 				addNonVisualComponent(component);
 			}
@@ -1049,7 +1077,6 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 			formIusCLFMXMLEditor = new StructuredTextEditor();
 			int index = addPage(formIusCLFMXMLEditor, getEditorInput());
 			setPageText(index, "View As Text");
-			// setPageText(index, getEditorInput().getName());
 		} catch (PartInitException partInitException) {
 			String exceptionMessage = "PartInitException creating nested text editor";
 			log.error(exceptionMessage, partInitException);
@@ -1110,20 +1137,21 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		return true;
 	}
 
-	@Override
-	protected void pageChange(int newPageIndex) {
-		super.pageChange(newPageIndex);
-		if (newPageIndex == VIEWASTEXT_PAGE) {
-			// sortWords();
-		}
-	}
+//	@Override
+//	protected void pageChange(int newPageIndex) {
+//		super.pageChange(newPageIndex);
+//		if (newPageIndex == VIEWASTEXT_PAGE) {
+//			// sortWords();
+//		}
+//	}
 
 	public void resourceChanged(final IResourceChangeEvent event) {
 		if (event.getType() == IResourceChangeEvent.PRE_CLOSE) {
 			Display.getDefault().asyncExec(() -> {
 				IWorkbenchPage[] pages = getSite().getWorkbenchWindow().getPages();
 				for (int i = 0; i < pages.length; i++) {
-					if (((FileEditorInput) formIusCLFMXMLEditor.getEditorInput()).getFile().getProject().equals(event.getResource())) {
+					if (((FileEditorInput) formIusCLFMXMLEditor.getEditorInput()).getFile().getProject()
+							.equals(event.getResource())) {
 						IEditorPart editorPart = pages[i].findEditor(formIusCLFMXMLEditor.getEditorInput());
 						pages[i].closeEditor(editorPart, true);
 					}
@@ -1147,21 +1175,17 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 				swtDesignControl = designControl.getSwtControl();
 				disposeThumbs();
 			}
-
 			if (swtDesignControl != null) {
 				/* Remove grid */
 				Control swtParentControl = findSwtDesignControlParent();
-
 				while (swtParentControl != designPageComposite) {
 					removeDesignGrid(swtParentControl);
 					swtParentControl.removeListener(SWT.Resize, designComponentGridResizeListener);
 					swtParentControl = swtParentControl.getParent();
 				}
-
 				/* Remove thumbs */
 				swtDesignControl.removeMouseMoveListener(designComponentMouseMoveListener);
 				swtDesignControl.redraw();
-
 				/* Remove context menu */
 				swtDesignControl.removeListener(SWT.MenuDetect, contextMenuListener);
 			}
@@ -1185,7 +1209,6 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 						swtDesignControl.setParent(formReplacementComposite);
 						swtDesignControl.moveAbove(null);
 					}
-
 					showThumbs(swtDesignControl);
 				} else {
 					showThumbs(findSwtDesignControlParent());
@@ -1270,9 +1293,10 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		// SWT.DragDetect, SWT.MenuDetect,
 		// SWT.Arm, SWT.Traverse, SWT.HardKeyDown, SWT.HardKeyUp };
 
-		final int[] eventTypes = { SWT.KeyDown, SWT.KeyUp, SWT.MouseDown, SWT.MouseUp, SWT.MouseMove, SWT.MouseEnter, SWT.MouseHover, SWT.MouseExit,
-				SWT.MouseDoubleClick, SWT.Move, SWT.Dispose, SWT.Selection, SWT.DefaultSelection, SWT.FocusIn, SWT.FocusOut, SWT.Expand, SWT.Collapse,
-				SWT.Iconify, SWT.Deiconify, SWT.Close, SWT.Show, SWT.Hide, SWT.Modify, SWT.Verify, SWT.Activate, SWT.Deactivate, SWT.Help,
+		final int[] eventTypes = { SWT.KeyDown, SWT.KeyUp, SWT.MouseDown, SWT.MouseUp, SWT.MouseMove, SWT.MouseEnter,
+				SWT.MouseHover, SWT.MouseExit, SWT.MouseDoubleClick, SWT.Move, SWT.Dispose, SWT.Selection,
+				SWT.DefaultSelection, SWT.FocusIn, SWT.FocusOut, SWT.Expand, SWT.Collapse, SWT.Iconify, SWT.Deiconify,
+				SWT.Close, SWT.Show, SWT.Hide, SWT.Modify, SWT.Verify, SWT.Activate, SWT.Deactivate, SWT.Help,
 				SWT.DragDetect, SWT.MenuDetect, SWT.Arm, SWT.Traverse, SWT.HardKeyDown, SWT.HardKeyUp };
 
 		for (int i = 0; i < eventTypes.length; i++) {
@@ -1287,9 +1311,9 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 
 	private void putDesignGrid(Control swtControl) {
 		IusCLControl gridControl = (IusCLControl) (swtControl.getData());
-		if (gridControl instanceof IusCLContainerControl gridContainerControl && gridContainerControl.getSwtComposite() != null) {
+		if (gridControl instanceof IusCLContainerControl gridContainerControl
+				&& gridContainerControl.getSwtComposite() != null) {
 			int gridMargin = gridContainerControl.getContainerBorderWidth();
-			// putDesignGrid(swtControl, gridMargin, gridMargin, GRID_COLOR);
 			if (gridContainerControl instanceof IusCLForm) {
 				putDesignGrid(swtControl, gridMargin, gridMargin, GRID_COLOR);
 			} else {
@@ -1331,8 +1355,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 			}
 		}
 
-		gridGc.drawRectangle(imageLeft + marginX - 1, imageTop + marginY - 1, imageWidth - 2 * (marginX - 1) - 1 - imageLeft,
-				imageHeight - 2 * (marginY - 1) - 1 - imageTop);
+		gridGc.drawRectangle(imageLeft + marginX - 1, imageTop + marginY - 1,
+				imageWidth - 2 * (marginX - 1) - 1 - imageLeft, imageHeight - 2 * (marginY - 1) - 1 - imageTop);
 
 		swtControl.setBackgroundImage(backgroundImage);
 		swtControl.redraw();
@@ -1400,7 +1424,6 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		swtThumb.addMouseMoveListener(thumbMouseMoveListener);
 
 		swtThumb.addMouseListener(new MouseListener() {
-
 			@Override
 			public void mouseUp(MouseEvent swtMouseEvent) {
 				if (isDraggingThumb) {
@@ -1410,7 +1433,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 					int trackerHeight = designComponentTracker.getSize().y;
 
 					if (!((trackerLeft == 0) && (trackerTop == 0) && (trackerWidth == 0) && (trackerHeight == 0))) {
-						IusCLContainerControl containerControl = (IusCLContainerControl) designComponentTracker.getParent().getData();
+						IusCLContainerControl containerControl = (IusCLContainerControl) designComponentTracker
+								.getParent().getData();
 
 						designControl.setBounds(trackerLeft - containerControl.getContainerClientLeft(),
 								trackerTop - containerControl.getContainerClientTop(), trackerWidth, trackerHeight);
@@ -1476,7 +1500,6 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		if (thumbN.isDisposed()) {
 			return;
 		}
-
 		thumbN.dispose();
 		thumbS.dispose();
 		thumbE.dispose();
@@ -1489,7 +1512,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 	}
 
 	private Image createBorderCapture() {
-		imageCapture = new Image(Display.getCurrent(), designForm.getWidth() + 2 * DESIGN_BORDER, designForm.getHeight() + 2 * DESIGN_BORDER);
+		imageCapture = new Image(Display.getCurrent(), designForm.getWidth() + 2 * DESIGN_BORDER,
+				designForm.getHeight() + 2 * DESIGN_BORDER);
 
 		IusCLForm whiteForm = new IusCLForm();
 		whiteForm.setWidth(designForm.getWidth() + 2 * DESIGN_BORDER);
@@ -1519,22 +1543,15 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		IusCLMainMenu designMenu = designForm.getMenu();
 		if (designMenu != null) {
 			IusCLMainMenu captureMainMenu = new IusCLMainMenu(captureForm);
-
 			captureMainMenu.setImages(designMenu.getImages());
-
 			for (int index = 0; index < designMenu.getItemCount(); index++) {
 				IusCLMenuItem designMenuItem = designMenu.getItem(index);
-
 				IusCLMenuItem captureMenuItem = new IusCLMenuItem(captureForm);
-
 				captureMenuItem.setParentMenu(captureMainMenu);
-
 				captureMenuItem.setCaption(designMenuItem.getCaption());
 				captureMenuItem.setImageIndex(designMenuItem.getImageIndex());
 			}
-
 			captureForm.setMenu(captureMainMenu);
-
 			menuBarHeight = IusCLScreen.getMenuBarHeight();
 		} else {
 			menuBarHeight = 0;
@@ -1565,7 +1582,6 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		onActivateEvent.setEventMethodName("captureFormActivate");
 
 		captureForm.setOnActivate(onActivateEvent);
-
 		captureForm.show();
 
 		/*
@@ -1597,11 +1613,11 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		try {
 			Thread.sleep(2000);
 		} catch (InterruptedException interruptedException) {
+			Thread.currentThread().interrupt();
 			String exceptionMessage = "InterruptedException in capture sleep";
 			log.error(exceptionMessage, interruptedException);
 			IusCLDesignErrorUtils.showEclipseErrorDialog(exceptionMessage, interruptedException);
 		}
-
 		GC gc = new GC(Display.getCurrent());
 		gc.copyArea(imageCapture, leftCapture, topCapture);
 		gc.dispose();
@@ -1613,10 +1629,12 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 			String thisFmFileFullPath = thisFmFile.getFullPath().toString();
 			String javaSourceFileFullPath = thisFmFileFullPath.replaceAll(DOT_IUSCLFM, DOT_JAVA);
 			IFile javaSourceFile = (IFile) thisFmFile.getWorkspace().getRoot().findMember(javaSourceFileFullPath);
-			IEditorDescriptor javaEditorDescriptor = PlatformUI.getWorkbench().getEditorRegistry().getDefaultEditor(javaSourceFile.getName());
+			IEditorDescriptor javaEditorDescriptor = PlatformUI.getWorkbench().getEditorRegistry()
+					.getDefaultEditor(javaSourceFile.getName());
 			try {
 				IWorkbenchPage iWorkbenchPage = getSite().getPage();
-				IEditorPart iEditorPart = iWorkbenchPage.openEditor(new FileEditorInput(javaSourceFile), javaEditorDescriptor.getId());
+				IEditorPart iEditorPart = iWorkbenchPage.openEditor(new FileEditorInput(javaSourceFile),
+						javaEditorDescriptor.getId());
 				formJavaSourceTextEditor = (ITextEditor) iEditorPart;
 			} catch (PartInitException partInitException) {
 				String exceptionMessage = "PartInitException in getting form Java source text editor";
@@ -1625,33 +1643,6 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 			}
 		}
 		return formJavaSourceTextEditor;
-	}
-
-	private ITextEditor getApplicationJavaSourceTextEditor() {
-		if (applicationJavaSourceTextEditor == null) {
-			IFile thisFmFile = (IFile) this.getEditorInput().getAdapter(IFile.class);
-
-			IProject formProject = thisFmFile.getProject();
-			String formProjectName = formProject.getName();
-
-			String formName = designForm.getClass().getSimpleName();
-
-			String thisFmFileFullPath = thisFmFile.getFullPath().toString();
-			String javaSourceFileFullPath = thisFmFileFullPath.replaceAll(formName + DOT_IUSCLFM, formProjectName + DOT_JAVA);
-			IFile javaSourceFile = (IFile) thisFmFile.getWorkspace().getRoot().findMember(javaSourceFileFullPath);
-			IEditorDescriptor javaEditorDescriptor = PlatformUI.getWorkbench().getEditorRegistry().getDefaultEditor(javaSourceFile.getName());
-
-			try {
-				IWorkbenchPage iWorkbenchPage = getSite().getPage();
-				IEditorPart iEditorPart = iWorkbenchPage.openEditor(new FileEditorInput(javaSourceFile), javaEditorDescriptor.getId());
-				applicationJavaSourceTextEditor = (ITextEditor) iEditorPart;
-			} catch (PartInitException partInitException) {
-				String exceptionMessage = "PartInitException in getting application Java source text editor";
-				log.error(exceptionMessage, partInitException);
-				IusCLDesignErrorUtils.showEclipseErrorDialog(exceptionMessage, partInitException);
-			}
-		}
-		return applicationJavaSourceTextEditor;
 	}
 
 	public void deleteDesignComponent() {
@@ -1711,7 +1702,7 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		IusCLDesignIDE.dispatchFormDesignEditor(IusCLFormDesignEditor.this, IusCLDesignIDEState.dsChange);
 
 		/* Organize imports */
-
+// IMPORTANT
 		// final ICommandService cmdService =
 		// (ICommandService)PlatformUI.getWorkbench().getService(ICommandService.class);
 		// if (cmdService != null) {
@@ -1736,12 +1727,10 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 	private void createBorderCaptureMenuItem(IusCLMenuItem menuItem) {
 		if (menuItem.getParentMenu() != null && menuItem.getParentMenu() == designForm.getMenu()) {
 			borderCaptureComposite.setBackgroundImage(createBorderCapture());
-
 			if (designForm.getMenu().getItemCount() == 1) {
 				/* First menu item */
 				designForm.setMenu(designForm.getMenu());
 				formReplacementComposite.setSize(designForm.getClientWidth(), designForm.getClientHeight());
-
 				designPageScrolledComposite.layout();
 				designPageComposite.layout();
 			}
@@ -1783,13 +1772,10 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 		addDesignComponent(controlCanonicalClassName, mouseDownControl, pos, null);
 	}
 
-//	private void addDesignPaletteComponent(String componentCanonicalClassName, IusCLControl mouseDownControl, IusCLPoint pos) {
-//		addDesignComponent(componentCanonicalClassName, mouseDownControl, pos, designForm);
-//	}
-
 	private void addDesignComponent(String componentCanonicalClassName, IusCLControl mouseDownControl, IusCLPoint pos,
 			IusCLComponent parentComponent) {
-		String componentSimpleClassName = componentCanonicalClassName.substring(componentCanonicalClassName.lastIndexOf(DOT) + 1);
+		String componentSimpleClassName = componentCanonicalClassName
+				.substring(componentCanonicalClassName.lastIndexOf(DOT) + 1);
 
 		/* Import package and declare component in code */
 		String javaSource = getFormJavaSource();
@@ -1895,7 +1881,9 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 
 	private void serializeChange() {
 		/* Serialize */
-		String formDFM = IusCLFiler.writeComponentRes(designForm);
+		String documentComment = IusCLFiler.readDocumentComment(
+				((FileEditorInput) formIusCLFMXMLEditor.getEditorInput()).getFile().getLocation().toOSString());
+		String formDFM = IusCLFiler.writeComponentRes(designForm, documentComment);
 		formIusCLFMXMLEditor.getTextViewer().getDocument().set(formDFM);
 	}
 
@@ -1932,27 +1920,20 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 	}
 
 	private String getFormJavaSource() {
-		return getFormJavaSourceTextEditor().getDocumentProvider().getDocument(getFormJavaSourceTextEditor().getEditorInput()).get();
+		return getFormJavaSourceTextEditor().getDocumentProvider()
+				.getDocument(getFormJavaSourceTextEditor().getEditorInput()).get();
 	}
 
 	private void setFormJavaSource(String formJavaSource) {
-		getFormJavaSourceTextEditor().getDocumentProvider().getDocument(getFormJavaSourceTextEditor().getEditorInput()).set(formJavaSource);
-	}
-
-	private String getApplicationJavaSource() {
-		return getApplicationJavaSourceTextEditor().getDocumentProvider().getDocument(getApplicationJavaSourceTextEditor().getEditorInput()).get();
-	}
-
-	private void setApplicationJavaSource(String applicationJavaSource) {
-		getApplicationJavaSourceTextEditor().getDocumentProvider().getDocument(getApplicationJavaSourceTextEditor().getEditorInput())
-				.set(applicationJavaSource);
+		getFormJavaSourceTextEditor().getDocumentProvider().getDocument(getFormJavaSourceTextEditor().getEditorInput())
+				.set(formJavaSource);
 	}
 
 	private String deleteComponentDeclaration(String javaSource, IusCLComponent component) {
 		String newJavaSource = javaSource;
 
-		String componentDeclaration = IusCLStrUtils.sLineBreak() + "\tpublic " + component.getClass().getSimpleName() + " " + component.getName()
-				+ ";";
+		String componentDeclaration = IusCLStrUtils.sLineBreak() + "\tpublic " + component.getClass().getSimpleName()
+				+ " " + component.getName() + ";";
 		newJavaSource = newJavaSource.replaceFirst(componentDeclaration, EMPTY_STRING);
 
 		if (component instanceof IusCLParentControl parentControl) {
@@ -2039,7 +2020,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 //					@SuppressWarnings("unchecked")
 					List<?> fieldDeclarationModifiers = bodyFieldDeclaration.modifiers();
 					for (Object om : fieldDeclarationModifiers) {
-						if (om instanceof Modifier modifier && modifier.getKeyword() == ModifierKeyword.PUBLIC_KEYWORD) {
+						if (om instanceof Modifier modifier
+								&& modifier.getKeyword() == ModifierKeyword.PUBLIC_KEYWORD) {
 							pos++;
 						}
 					}
@@ -2104,7 +2086,8 @@ public class IusCLFormDesignEditor extends MultiPageEditorPart implements IResou
 				String ls = IusCLStrUtils.sLineBreak();
 				String comment = "/* IusCL Components */" + ls + "\t";
 
-				newFormJavaSource = newFormJavaSource.substring(0, commentPos) + comment + newFormJavaSource.substring(commentPos);
+				newFormJavaSource = newFormJavaSource.substring(0, commentPos) + comment
+						+ newFormJavaSource.substring(commentPos);
 			}
 		} catch (BadLocationException badLocationException) {
 			String exceptionMessage = "BadLocationException adding new component declaration";

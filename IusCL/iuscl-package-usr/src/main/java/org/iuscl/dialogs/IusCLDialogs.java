@@ -7,10 +7,11 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.dialogs;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Shell;
-import org.iuscl.forms.IusCLApplication;
 
 public class IusCLDialogs {
 
@@ -27,11 +28,11 @@ public class IusCLDialogs {
 	}
 
 	public static void showMessage(String msg) {
-		messageBox(msg, IusCLApplication.getTitle(), null, IusCLMessageBoxFlags.mbOK);
+		messageBox(msg, APP.getTitle(), null, IusCLMessageBoxFlags.mbOK);
 	}
 
 	public static void showinfo(String infoMsg) {
-		messageBox(infoMsg, IusCLApplication.getTitle(), IusCLMessageBoxIcon.mbiInformation, IusCLMessageBoxFlags.mbOK);
+		messageBox(infoMsg, APP.getTitle(), IusCLMessageBoxIcon.mbiInformation, IusCLMessageBoxFlags.mbOK);
 	}
 
 	public static void showinfo(String infoMsg, String infoCaption) {
@@ -43,7 +44,7 @@ public class IusCLDialogs {
 	}
 
 	public static void showError(String errorMsg) {
-		messageBox(errorMsg, IusCLApplication.getTitle(), IusCLMessageBoxIcon.mbiError, IusCLMessageBoxFlags.mbOK);
+		messageBox(errorMsg, APP.getTitle(), IusCLMessageBoxIcon.mbiError, IusCLMessageBoxFlags.mbOK);
 	}
 
 	public static void showError(String errorMsg, String errorCaption) {
@@ -109,12 +110,12 @@ public class IusCLDialogs {
 		/* Show modal */
 		Shell swtParentShell = null;
 
-		if (IusCLApplication.getActiveForm() != null) {
-			swtParentShell = IusCLApplication.getActiveForm().getSwtShell();
-		} else if (IusCLApplication.getMainForm() != null) {
-			swtParentShell = IusCLApplication.getMainForm().getSwtShell();
+		if (APP.getActiveForm() != null) {
+			swtParentShell = APP.getActiveForm().getSwtShell();
+		} else if (APP.getMainForm() != null) {
+			swtParentShell = APP.getMainForm().getSwtShell();
 		} else {
-			swtParentShell = IusCLApplication.getSwtApplicationShell();
+			swtParentShell = APP.getSwtApplicationShell();
 		}
 
 		MessageBox swtMessageBox = new MessageBox(swtParentShell, createParams);

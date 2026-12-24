@@ -7,6 +7,8 @@ Eclipse Public License v1.0 - http://www.eclipse.org/org/documents/epl-v10.html
 
 package org.iuscl.designintf.componenteditors;
 
+import static org.iuscl.forms.IusCLApplication.APP;
+
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -37,7 +39,6 @@ import org.iuscl.classes.IusCLPersistent.IusCLPropertyType;
 import org.iuscl.classes.IusCLProperty;
 import org.iuscl.classes.IusCLStrings;
 import org.iuscl.comctrls.IusCLImageList;
-import org.iuscl.forms.IusCLApplication;
 import org.iuscl.forms.IusCLForm;
 import org.iuscl.graphics.IusCLPicture;
 import org.iuscl.obj.IusCLParam;
@@ -90,7 +91,7 @@ public class IusCLDesignImageListComponentEditor extends IusCLDesignComponentEdi
 
 		if (IusCLStrUtils.isNotNullNotEmpty(resFormAndFileName)) {
 			initialResFolderWithForm = IusCLFileUtils.includeTrailingPathDelimiter(
-					IusCLApplication.getFormsResFolder(form.getClass()) + resFormAndFileName.substring(0, resFormAndFileName.indexOf("/")));
+					APP.getFormsResFolder(form.getClass()) + resFormAndFileName.substring(0, resFormAndFileName.indexOf("/")));
 		}
 	}
 
@@ -540,7 +541,7 @@ public class IusCLDesignImageListComponentEditor extends IusCLDesignComponentEdi
 
 		/* New */
 		String resFolderWithForm = IusCLFileUtils
-				.includeTrailingPathDelimiter(IusCLApplication.getFormsResFolder(form.getClass()) + form.getClass().getSimpleName());
+				.includeTrailingPathDelimiter(APP.getFormsResFolder(form.getClass()) + form.getClass().getSimpleName());
 
 		Element jdomImagesElement = new Element("images");
 
